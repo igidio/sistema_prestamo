@@ -9,7 +9,8 @@
     "db:generate": "bun x drizzle-kit generate",
     "db:migrate": "bun x drizzle-kit migrate && bun run src/database/views.ts",
     "db:views": "bun run src/database/views.ts",
-    "db:seed": "bun run src/database/seed.ts"
+    "db:seed": "bun run src/database/seed.ts",
+    "collateral:evaluate": "bun run src/scripts/collateral_evaluate.ts"
   },
   "dependencies": {
     "@elysiajs/bearer": "^1.4.4",

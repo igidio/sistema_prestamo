@@ -1,0 +1,54 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight">Garantías</h1>
+    <p class="text-sm text-base-content/60">Bienes en custodia, devoluciones y remates.</p>
+  </div>
+
+  <ui-card title="Filtros">
+    <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-5" (submit)="apply_filters($event)">
+      <ui-field labelfield="Buscar" idfield="collateral_q" [field]="filters_form.q">
+        <ui-input placeholder="Bien, cliente o CI" [field]="filters_form.q" />
+      </ui-field>
+
+      <ui-field
+        labelfield="Estado"
+        idfield="collateral_status"
+        [field]="filters_form.custody_status"
+      >
+        <ui-select [options]="status_options" [field]="filters_form.custody_status" />
+      </ui-field>
+
+      <ui-field
+        labelfield="Tipo"
+        idfield="collateral_type"
+        [field]="filters_form.guarantee_type_id"
+      >
+        <ui-select [options]="type_options()" [field]="filters_form.guarantee_type_id" />
+      </ui-field>
+
+      <div class="flex items-end gap-2">
+        <ui-button variant="primary" type="submit" icon="search" label="Buscar" />
+        <ui-button variant="ghost" label="Limpiar" (click)="clear_filters()" />
+      </div>
+    </form>
+  </ui-card>
+
+  <ui-card title="Listado">
+    <ui-table [fields]="fields" [content]="content()" [zebra]="true" />
+
+    <div class="mt-3 flex justify-end">
+      <ui-pagination
+        [total_items]="count()"
+        [items_per_page]="limit"
+        [page]="page()"
+        (pageChange)="select_page($event)"
+      />
+    </div>
+  </ui-card>
+</div>
+
+<ng-template #detail_drawer>
+  @if (selected_id()) {
+    <collateral-detail [id]="selected_id()" (changed)="reload()" />
+  }
+</ng-template>

@@ -1,34 +1,170 @@
-import type { collateral_insert } from "~/modules/collateral/collateral.schema"
-import { collateral_schema } from "~/modules/collateral/collateral.schema"
-import type { Seeder } from "../../types"
+import type { collateral_insert } from "~/modules/collateral/collateral.schema";
+import { collateral_schema } from "~/modules/collateral/collateral.schema";
+import type { Seeder } from "../../types";
 
 const date_offset = (days: number) => {
-  const date = new Date()
-  date.setUTCDate(date.getUTCDate() + days)
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + days);
 
-  return date.toISOString().slice(0, 10)
-}
+  return date.toISOString().slice(0, 10);
+};
 
-const data: collateral_insert[] = Array.from({ length: 10 }, (_, index) => {
-  const paid = index >= 1 && index <= 5
-  const guarantee_type_id = (index % 4) + 1
-
-  return {
-    id: index + 1,
-    loan_id: index + 1,
-    guarantee_type_id,
-    description: `Bien de ejemplo ${index + 1}`,
+const data: collateral_insert[] = [
+  {
+    id: 1,
+    loan_id: 1,
+    guarantee_type_id: 1,
+    description: "iPhone 13 azul con funda transparente",
+    brand: "Apple",
+    model: "iPhone 13",
     appraised_value: "2000.00",
     location: "Caja fuerte 1",
-    custody_status: paid ? "returned" : "in_custody",
-    received_at: date_offset(paid ? -60 : index === 0 ? -40 : 0),
-    returned_at: paid ? date_offset(-25) : null,
+    custody_status: "in_custody",
+    received_at: date_offset(-60),
+    condition_notes: "Pantalla sin rayones",
+    created_by_id: 1,
+  },
+  {
+    id: 2,
+    loan_id: 2,
+    guarantee_type_id: 2,
+    description: "Moto G84 negra",
+    brand: "Motorola",
+    model: "G84",
+    appraised_value: "2000.00",
+    location: "Estante A",
+    custody_status: "returned",
+    received_at: date_offset(-60),
+    returned_at: date_offset(-25),
     condition_notes: "Sin observaciones al recibir",
-    created_by_id: 1
-  }
-})
+    created_by_id: 1,
+  },
+  {
+    id: 3,
+    loan_id: 3,
+    guarantee_type_id: 3,
+    description: "Anillo de oro 18k",
+    appraised_value: "2000.00",
+    location: "Caja fuerte 2",
+    custody_status: "returned",
+    received_at: date_offset(-60),
+    returned_at: date_offset(-25),
+    condition_notes: "Sin observaciones al recibir",
+    created_by_id: 1,
+  },
+  {
+    id: 4,
+    loan_id: 4,
+    guarantee_type_id: 4,
+    description: "Garrafa metálica de 20 litros",
+    appraised_value: "2000.00",
+    location: "Depósito",
+    custody_status: "returned",
+    received_at: date_offset(-60),
+    returned_at: date_offset(-25),
+    condition_notes: "Sin observaciones al recibir",
+    created_by_id: 1,
+  },
+  {
+    id: 5,
+    loan_id: 5,
+    guarantee_type_id: 1,
+    description: "Laptop Lenovo IdeaPad 3",
+    brand: "Lenovo",
+    model: "IdeaPad 3",
+    appraised_value: "2000.00",
+    location: "Caja fuerte 1",
+    custody_status: "in_custody",
+    received_at: date_offset(-60),
+    condition_notes: "Cargador incluido",
+    created_by_id: 1,
+  },
+  {
+    id: 6,
+    loan_id: 6,
+    guarantee_type_id: 2,
+    description: "Toyota Corolla gris",
+    brand: "Toyota",
+    model: "Corolla",
+    appraised_value: "2000.00",
+    location: "Parqueo interno",
+    custody_status: "in_custody",
+    received_at: date_offset(0),
+    condition_notes: "Sin observaciones al recibir",
+    created_by_id: 1,
+  },
+  {
+    id: 7,
+    loan_id: 7,
+    guarantee_type_id: 3,
+    description: "Cadena de plata con dije",
+    appraised_value: "2000.00",
+    location: "Caja fuerte 2",
+    custody_status: "in_custody",
+    received_at: date_offset(0),
+    condition_notes: "Sin observaciones al recibir",
+    created_by_id: 1,
+  },
+  {
+    id: 8,
+    loan_id: 8,
+    guarantee_type_id: 4,
+    description: "Taladro Bosch con maletín",
+    brand: "Bosch",
+    model: "GSB 550",
+    appraised_value: "2000.00",
+    location: "Depósito",
+    custody_status: "in_custody",
+    received_at: date_offset(0),
+    condition_notes: "Sin observaciones al recibir",
+    created_by_id: 1,
+  },
+  {
+    id: 9,
+    loan_id: 9,
+    guarantee_type_id: 1,
+    description: "Samsung Galaxy S23",
+    brand: "Samsung",
+    model: "Galaxy S23",
+    appraised_value: "2000.00",
+    location: "Caja fuerte 1",
+    custody_status: "in_custody",
+    received_at: date_offset(0),
+    condition_notes: "Sin observaciones al recibir",
+    created_by_id: 1,
+  },
+  {
+    id: 10,
+    loan_id: 10,
+    guarantee_type_id: 2,
+    description: "Honda CB190 roja",
+    brand: "Honda",
+    model: "CB190",
+    appraised_value: "2000.00",
+    location: "Parqueo interno",
+    custody_status: "in_custody",
+    received_at: date_offset(0),
+    condition_notes: "Sin observaciones al recibir",
+    created_by_id: 1,
+  },
+  {
+    id: 11,
+    loan_id: 1,
+    guarantee_type_id: 1,
+    description: "iPhone 11 de respaldo",
+    brand: "Apple",
+    model: "iPhone 11",
+    appraised_value: "2000.00",
+    location: "Caja fuerte 1",
+    custody_status: "in_auction",
+    received_at: date_offset(-60),
+    auction_at: date_offset(-5),
+    condition_notes: "Pantalla con rayón leve",
+    created_by_id: 1,
+  },
+];
 
 export default {
   data,
-  type: collateral_schema
-} satisfies Seeder<typeof collateral_schema>
+  type: collateral_schema,
+} satisfies Seeder<typeof collateral_schema>;

@@ -102,8 +102,8 @@ export const routes: Routes = [
       {
         path: 'collaterals',
         title: 'Garantías',
-        data: { title: 'Garantías' },
-        loadComponent: placeholder,
+        loadComponent: () =>
+          import('./features/collaterals/pages/collaterals-page/collaterals-page'),
       },
       {
         path: 'guarantee-types',

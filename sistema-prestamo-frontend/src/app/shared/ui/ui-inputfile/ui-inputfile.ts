@@ -1,11 +1,10 @@
-import { Component, input, inject, booleanAttribute } from '@angular/core';
+import { Component, input, inject, booleanAttribute, output } from '@angular/core';
 import { FieldControllable } from '../ui-field/field-controllable';
 import { UiFieldControl } from '../ui-field/ui-field.directive';
 import { InputDirective } from '../ui-input/input.directive';
 import type { UiColors } from '../ui-types';
 import type { InputfileSize } from './ui-inputfile-properties';
 import { inputfile_sizes } from './ui-inputfile-properties';
-
 
 @Component({
   selector: 'ui-inputfile',
@@ -30,6 +29,7 @@ export class UiInputfile extends UiFieldControl implements FieldControllable {
   color = input<UiColors>();
   size = input<InputfileSize>('md');
   disabled = input(false, { transform: booleanAttribute });
+  file_selected = output<File | null>();
   readonly model = inject(InputDirective<string | number>).adapter;
 
   get inputfile_classes(): string {
@@ -43,8 +43,10 @@ export class UiInputfile extends UiFieldControl implements FieldControllable {
     const input = event.target as HTMLInputElement;
     const files = input.files;
     if (files && files.length > 0) {
+      this.file_selected.emit(files[0]);
       this.model().set(files[0].name);
     } else {
+      this.file_selected.emit(null);
       this.model().set(null);
     }
     this.model().dirty();

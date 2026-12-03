@@ -1,0 +1,248 @@
+@if (is_loading()) {
+  <div class="flex justify-center p-8">
+    <ui-icon icon="loading" class="animate-spin text-2xl text-primary" />
+  </div>
+} @else if (collateral(); as c) {
+  <div class="flex flex-col gap-4 p-4">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex flex-col gap-1">
+        <h2 class="text-xl font-bold tracking-tight">{{ c.description }}</h2>
+        <p class="text-sm text-base-content/60">
+          {{ c.guarantee_type_name }} · {{ c.customer_name }} · CI {{ c.customer_ci }}
+        </p>
+      </div>
+      <ui-button size="sm" variant="ghost" icon="close" label="Cerrar" (click)="close()" />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <collateral-status-badge [status]="c.custody_status" />
+      <a [routerLink]="['/loans', c.loan_id]" class="link text-sm"> Préstamo #{{ c.loan_id }} </a>
+    </div>
+
+    @if (form_error(); as message) {
+      <ui-alert variant="error" [label]="message" />
+    }
+
+    @if (return_blocked()) {
+      <ui-alert
+        variant="warning"
+        label="No se puede devolver: el préstamo tiene saldo pendiente."
+      />
+    }
+
+    <div class="grid grid-cols-2 gap-3 text-sm">
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Avalúo</span>
+        <p class="font-semibold">{{ c.appraised_value | currency_bs }}</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Saldo del préstamo</span>
+        <p class="font-semibold">{{ c.balance | currency_bs }}</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Días de atraso</span>
+        <p class="font-semibold">{{ c.days_overdue }}</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Remate después de</span>
+        <p class="font-semibold">{{ c.auction_after_days }} días</p>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-1 text-sm">
+      <p><b>Ubicación:</b> {{ c.location }}</p>
+      <p><b>Recibida:</b> {{ c.received_at | date_dd_mm_yyyy }}</p>
+      @if (c.returned_at) {
+        <p><b>Devuelta:</b> {{ c.returned_at | date_dd_mm_yyyy }}</p>
+      }
+      @if (c.auction_at) {
+        <p><b>Remate:</b> {{ c.auction_at | date_dd_mm_yyyy }}</p>
+      }
+      @if (c.condition_notes) {
+        <p><b>Estado al recibir:</b> {{ c.condition_notes }}</p>
+      }
+    </div>
+
+    @if (c.serial_value) {
+      <div class="rounded-box border border-base-300 p-3 text-sm">
+        <p class="font-semibold">{{ serial_label(c.serial_kind) }}</p>
+        <p>{{ c.serial_value }}</p>
+        @if (c.serial_detail) {
+          <p class="text-base-content/60">{{ c.serial_detail }}</p>
+        }
+      </div>
+    }
+
+    <div class="flex flex-col gap-2">
+      <p class="font-semibold">Fotos</p>
+      @if (c.photos.length > 0) {
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          @for (photo of c.photos; track photo.id) {
+            <div class="flex flex-col gap-1">
+              <ui-card
+                [image]="photo_url(photo.path)"
+                [image_alt]="photo.caption ?? 'Foto de la garantía'"
+                [image_width]="400"
+                [image_height]="300"
+                [image_full]="true"
+              />
+              @if (can_edit()) {
+                <ui-button
+                  size="xs"
+                  variant="error"
+                  icon="trash"
+                  label="Quitar foto"
+                  (click)="remove_photo(photo)"
+                />
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="text-sm text-base-content/60">Sin fotos registradas.</p>
+      }
+
+      @if (can_edit()) {
+        <ui-inputfile
+          _accept="image/jpeg,image/png,image/webp"
+          (file_selected)="on_photo($event)"
+        />
+      }
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      @if (can_edit()) {
+        <ui-button variant="primary" icon="edit" label="Editar" (click)="open_edit()" />
+      }
+      @if (can_return()) {
+        <ui-button variant="success" icon="check" label="Devolver" (click)="open_return()" />
+      }
+      @if (can_start_auction() || can_finish_auction()) {
+        <ui-button
+          variant="error"
+          icon="money"
+          [label]="can_start_auction() ? 'Pasar a remate' : 'Marcar rematada'"
+          (click)="open_auction()"
+        />
+      }
+    </div>
+  </div>
+
+  <ng-template #edit_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Editar garantía</h2>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_edit($event)">
+        <ui-field
+          labelfield="Descripción"
+          idfield="collateral_description"
+          [field]="edit_form.description"
+          required
+        >
+          <ui-input [field]="edit_form.description" />
+        </ui-field>
+
+        <div class="grid gap-3 grid-cols-2">
+          <ui-field labelfield="Marca" idfield="collateral_brand" [field]="edit_form.brand">
+            <ui-input [field]="edit_form.brand" />
+          </ui-field>
+          <ui-field labelfield="Modelo" idfield="collateral_model" [field]="edit_form.model">
+            <ui-input [field]="edit_form.model" />
+          </ui-field>
+        </div>
+
+        <ui-field
+          labelfield="Ubicación"
+          idfield="collateral_location"
+          [field]="edit_form.location"
+          required
+        >
+          <ui-input [field]="edit_form.location" />
+        </ui-field>
+
+        <ui-field
+          labelfield="Avalúo en Bs."
+          idfield="collateral_appraised"
+          [field]="edit_form.appraised_value"
+        >
+          <ui-input [field]="edit_form.appraised_value" />
+        </ui-field>
+
+        <ui-field
+          labelfield="Estado al recibir"
+          idfield="collateral_condition"
+          [field]="edit_form.condition_notes"
+        >
+          <ui-input [field]="edit_form.condition_notes" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_saving()"
+          [spin]="is_saving()"
+          label="Guardar"
+        />
+      </form>
+    </div>
+  </ng-template>
+
+  <ng-template #return_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Devolver garantía</h2>
+      <p class="text-sm text-base-content/60">
+        La garantía quedará marcada como devuelta al cliente.
+      </p>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_return($event)">
+        <ui-button
+          variant="success"
+          type="submit"
+          block
+          [disabled]="is_saving()"
+          [spin]="is_saving()"
+          label="Confirmar devolución"
+        />
+      </form>
+    </div>
+  </ng-template>
+
+  <ng-template #auction_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">
+        {{ can_start_auction() ? 'Pasar a remate' : 'Marcar como rematada' }}
+      </h2>
+      <p class="text-sm text-base-content/60">
+        {{
+          can_start_auction()
+            ? 'La garantía quedará en remate.'
+            : 'La garantía se marcará como vendida y el préstamo quedará ejecutado.'
+        }}
+      </p>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_auction($event)">
+        <ui-button
+          variant="error"
+          type="submit"
+          block
+          [disabled]="is_saving()"
+          [spin]="is_saving()"
+          [label]="can_start_auction() ? 'Pasar a remate' : 'Marcar rematada'"
+        />
+      </form>
+    </div>
+  </ng-template>
+}
