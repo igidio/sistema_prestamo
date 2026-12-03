@@ -1,0 +1,141 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight">Mi cuenta</h1>
+    <p class="text-sm text-base-content/60">Actualiza tus datos de contacto y tu contraseña.</p>
+  </div>
+
+  <ui-tabs name="account">
+    <ui-tabs-item label="Perfil">
+      <form class="flex flex-col gap-4" (submit)="save_profile($event)">
+        <div class="grid gap-3 md:grid-cols-2">
+          <ui-field
+            labelfield="Nombres"
+            idfield="account_first_name"
+            [field]="profile_form.first_name"
+            required
+          >
+            <ui-input [field]="profile_form.first_name" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Apellidos"
+            idfield="account_last_name"
+            [field]="profile_form.last_name"
+            required
+          >
+            <ui-input [field]="profile_form.last_name" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Teléfono"
+            idfield="account_phone"
+            [field]="profile_form.phone"
+            required
+          >
+            <ui-input [field]="profile_form.phone" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Correo"
+            idfield="account_email"
+            [field]="profile_form.email"
+            required
+          >
+            <ui-input type="email" [field]="profile_form.email" />
+          </ui-field>
+        </div>
+
+        <ui-field labelfield="Domicilio" idfield="account_address" [field]="profile_form.address">
+          <ui-input [field]="profile_form.address" />
+        </ui-field>
+
+        <div class="flex justify-end">
+          <ui-button
+            variant="primary"
+            type="submit"
+            [disabled]="profile_loading()"
+            [spin]="profile_loading()"
+            label="Guardar perfil"
+          />
+        </div>
+      </form>
+    </ui-tabs-item>
+
+    <ui-tabs-item label="Usuario">
+      <div class="flex flex-col gap-3 text-sm">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-base-content/60">Correo de acceso</span>
+          <span class="font-medium">{{ user()?.email }}</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-base-content/60">Rol</span>
+          <ui-badge [label]="role_label()" variant="primary" />
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-base-content/60">Carnet</span>
+          <span class="font-medium"> {{ user()?.profile?.ci }}-{{ user()?.profile?.ci_ext }} </span>
+        </div>
+        <p class="text-xs text-base-content/50">
+          El correo de acceso y el rol los gestiona un administrador.
+        </p>
+      </div>
+    </ui-tabs-item>
+
+    <ui-tabs-item label="Contraseña">
+      @if (password_error(); as message) {
+        <ui-alert variant="error" class="mb-4" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="save_password($event)">
+        <ui-field
+          labelfield="Contraseña actual"
+          idfield="current_password"
+          [field]="password_form.current_password"
+          required
+        >
+          <ui-input
+            type="password"
+            autocomplete="current-password"
+            [field]="password_form.current_password"
+          />
+        </ui-field>
+
+        <ui-field
+          labelfield="Nueva contraseña"
+          idfield="new_password"
+          [field]="password_form.new_password"
+          required
+        >
+          <ui-input
+            type="password"
+            autocomplete="new-password"
+            [field]="password_form.new_password"
+          />
+        </ui-field>
+
+        <ui-field
+          labelfield="Repite la nueva contraseña"
+          idfield="password_confirmation"
+          [field]="password_form.password_confirmation"
+          required
+        >
+          <ui-input
+            type="password"
+            autocomplete="new-password"
+            [field]="password_form.password_confirmation"
+          />
+        </ui-field>
+
+        <div class="flex justify-end">
+          <ui-button
+            variant="primary"
+            type="submit"
+            [disabled]="password_loading()"
+            [spin]="password_loading()"
+            label="Cambiar contraseña"
+          />
+        </div>
+      </form>
+    </ui-tabs-item>
+  </ui-tabs>
+</div>

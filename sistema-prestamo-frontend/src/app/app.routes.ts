@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { AuthGuard } from './core/guards/auth.guard';
+import { RoleGuard } from './core/guards/role.guard';
 import { RootGuard } from './core/guards/root.guard';
 import AdminLayout from './layout/AdminLayout/AdminLayout';
 import AuthLayout from './layout/AuthLayout/AuthLayout';
@@ -8,7 +9,12 @@ const placeholder = () => import('./features/placeholder/placeholder-page');
 const error_page = () => import('./features/errors/error-page');
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', canMatch: [RootGuard] },
+  {
+    path: '',
+    pathMatch: 'full',
+    canMatch: [RootGuard],
+    children: [],
+  },
   {
     path: 'auth',
     component: AuthLayout,
@@ -100,14 +106,13 @@ export const routes: Routes = [
       {
         path: 'users',
         title: 'Usuarios',
-        data: { title: 'Usuarios' },
-        loadComponent: placeholder,
+        canMatch: [RoleGuard(['admin'])],
+        loadComponent: () => import('./features/users/pages/users-page/users-page'),
       },
       {
         path: 'account',
         title: 'Mi cuenta',
-        data: { title: 'Mi cuenta' },
-        loadComponent: placeholder,
+        loadComponent: () => import('./features/account/pages/account-page/account-page'),
       },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],

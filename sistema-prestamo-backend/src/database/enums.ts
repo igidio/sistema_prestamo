@@ -1,6 +1,6 @@
 import { pgEnum } from "drizzle-orm/pg-core"
 
-export const document_extension_enum = pgEnum("document_extension", [
+export const document_extension_values = [
   "LP",
   "SC",
   "CB",
@@ -11,7 +11,12 @@ export const document_extension_enum = pgEnum("document_extension", [
   "BE",
   "PD",
   "EX"
-])
+] as const
+
+export const document_extension_enum = pgEnum(
+  "document_extension",
+  document_extension_values
+)
 
 export const user_role_enum = pgEnum("user_role", ["admin", "advisor", "cashier"])
 

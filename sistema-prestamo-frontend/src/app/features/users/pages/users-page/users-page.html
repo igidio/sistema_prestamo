@@ -1,0 +1,153 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-bold tracking-tight">Usuarios</h1>
+      <p class="text-sm text-base-content/60">Gestiona cuentas, roles e invitaciones.</p>
+    </div>
+    <ui-button variant="primary" icon="send" label="Invitar usuario" (click)="open_invite()" />
+  </div>
+
+  <ui-card title="Filtros">
+    <form class="grid gap-3 md:grid-cols-[1fr_220px_auto]" (submit)="submit_filters($event)">
+      <ui-field labelfield="Buscar" idfield="user_q" [field]="filters_form.q">
+        <ui-input placeholder="Nombre, correo o carnet" [field]="filters_form.q" />
+      </ui-field>
+
+      <ui-field labelfield="Rol" idfield="user_role" [field]="filters_form.role">
+        <ui-select [options]="filter_role_options" [field]="filters_form.role" />
+      </ui-field>
+
+      <div class="flex items-end gap-2">
+        <ui-button variant="primary" type="submit" icon="search" label="Buscar" />
+        <ui-button variant="ghost" label="Limpiar" (click)="clear_filters()" />
+      </div>
+    </form>
+  </ui-card>
+
+  <ui-card title="Usuarios">
+    <ui-table [fields]="fields" [content]="table_content()" [zebra]="true" />
+
+    <div class="mt-3 flex justify-end">
+      <ui-pagination
+        [total_items]="count()"
+        [items_per_page]="limit"
+        [page]="page()"
+        (pageChange)="on_page($event)"
+      />
+    </div>
+  </ui-card>
+
+  <ui-card title="Invitaciones">
+    @if (invitations().length === 0) {
+      <ui-alert variant="info" label="No hay invitaciones registradas." />
+    } @else {
+      <ui-table [fields]="invitation_fields" [content]="invitation_content()" />
+    }
+  </ui-card>
+</div>
+
+<ng-template #invite_modal>
+  <div class="flex flex-col gap-4">
+    <h2 class="text-xl font-bold tracking-tight">Invitar usuario</h2>
+
+    @if (invitation_url(); as url) {
+      <ui-alert
+        variant="success"
+        label="Invitación creada. Copia el enlace: se muestra una sola vez."
+      />
+      <div class="rounded-box bg-base-200 p-3 text-xs break-all">
+        {{ url }}
+      </div>
+      <div class="flex justify-end gap-2">
+        <ui-button variant="primary" icon="copy" label="Copiar enlace" (click)="copy_link()" />
+        <ui-button variant="ghost" label="Cerrar" (click)="close_modal()" />
+      </div>
+    } @else {
+      <form class="flex flex-col gap-4" (submit)="submit_invite($event)">
+        <ui-field labelfield="Correo" idfield="invite_email" [field]="invite_form.email" required>
+          <ui-input type="email" [field]="invite_form.email" />
+        </ui-field>
+
+        <ui-field labelfield="Rol" idfield="invite_role" [field]="invite_form.role" required>
+          <ui-select [options]="role_options" [field]="invite_form.role" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Crear invitación"
+        />
+      </form>
+    }
+  </div>
+</ng-template>
+
+<ng-template #edit_modal>
+  <div class="flex flex-col gap-4">
+    <h2 class="text-xl font-bold tracking-tight">Editar usuario</h2>
+
+    <form class="flex flex-col gap-4" (submit)="submit_edit($event)">
+      <div class="grid gap-3 md:grid-cols-2">
+        <ui-field
+          labelfield="Nombres"
+          idfield="edit_first_name"
+          [field]="edit_form.first_name"
+          required
+        >
+          <ui-input [field]="edit_form.first_name" />
+        </ui-field>
+
+        <ui-field
+          labelfield="Apellidos"
+          idfield="edit_last_name"
+          [field]="edit_form.last_name"
+          required
+        >
+          <ui-input [field]="edit_form.last_name" />
+        </ui-field>
+
+        <ui-field labelfield="Teléfono" idfield="edit_phone" [field]="edit_form.phone" required>
+          <ui-input [field]="edit_form.phone" />
+        </ui-field>
+
+        <ui-field labelfield="Correo" idfield="edit_email" [field]="edit_form.email" required>
+          <ui-input type="email" [field]="edit_form.email" />
+        </ui-field>
+
+        <ui-field labelfield="Rol" idfield="edit_role" [field]="edit_form.role">
+          <ui-select [options]="role_options" [field]="edit_form.role" />
+        </ui-field>
+
+        <ui-field labelfield="Domicilio" idfield="edit_address" [field]="edit_form.address">
+          <ui-input [field]="edit_form.address" />
+        </ui-field>
+      </div>
+
+      <ui-button
+        variant="primary"
+        type="submit"
+        block
+        [disabled]="is_loading()"
+        [spin]="is_loading()"
+        label="Guardar cambios"
+      />
+    </form>
+  </div>
+</ng-template>
+
+<ng-template #confirm_modal>
+  <div class="flex flex-col gap-4">
+    <h2 class="text-xl font-bold tracking-tight">Dar de baja</h2>
+    <p class="text-sm text-base-content/70">
+      ¿Dar de baja a {{ removing()?.first_name }} {{ removing()?.last_name }}? Esta acción no se
+      puede deshacer.
+    </p>
+    <div class="flex justify-end gap-2">
+      <ui-button variant="ghost" label="Cancelar" (click)="close_modal()" />
+      <ui-button variant="error" label="Dar de baja" (click)="confirm_remove()" />
+    </div>
+  </div>
+</ng-template>

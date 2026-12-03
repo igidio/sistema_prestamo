@@ -13,10 +13,12 @@ import {
 import { sign_access_token } from "~/helpers/jwt"
 import type {
   ForgotDto,
+  InvitationDto,
   LoginDto,
   LogoutDto,
   RefreshDto,
-  ResetDto
+  ResetDto,
+  SignupDto
 } from "./auth.dto"
 import { auth_repository, type session_user } from "./auth.repository"
 
@@ -64,6 +66,35 @@ const build_me = async (user_id: number) => {
     },
     permissions: role_features[user.role]
   }
+}
+
+const load_invitation = async (token: string) => {
+  const invitation = await auth_repository.find_token(
+    hash_token(token),
+    "invitation"
+  )
+
+  if (!invitation) {
+    throw new ServerError(error_messages.invalid_invitation, 410)
+  }
+
+  if (invitation.used_at) {
+    throw new ServerError(error_messages.invitation_used, 409)
+  }
+
+  if (invitation.revoked_at) {
+    throw new ServerError(error_messages.invitation_revoked, 410)
+  }
+
+  if (invitation.expires_at.getTime() <= Date.now()) {
+    throw new ServerError(error_messages.invalid_invitation, 410)
+  }
+
+  if (!invitation.email || !invitation.role) {
+    throw new ServerError(error_messages.invalid_invitation, 410)
+  }
+
+  return invitation
 }
 
 export const auth_service = {
@@ -142,6 +173,165 @@ export const auth_service = {
   },
 
   me: async (user_id: number) => await build_me(user_id),
+
+  invite: async (data: InvitationDto, created_by_id: number) => {
+    const email = data.email.trim().toLowerCase()
+
+    if (await auth_repository.email_exists(email)) {
+      throw new ServerError(error_messages.email_taken, 409)
+    }
+
+    if (await auth_repository.find_pending_invitation(email)) {
+      throw new ServerError(error_messages.invitation_exists, 409)
+    }
+
+    const token = create_token()
+    const expires_at = expires_in(auth_token_ttl.invitation)
+    const created = await auth_repository.create_token({
+      token_hash: hash_token(token),
+      purpose: "invitation",
+      email,
+      role: data.role,
+      created_by_id,
+      expires_at
+    })
+
+    if (!created) {
+      throw new ServerError(error_messages.internal_error, 500)
+    }
+
+    return {
+      id: created.id,
+      email,
+      role: data.role,
+      expires_at,
+      invitation_url: `${envs.public_app_url}/auth/signup/${token}`
+    }
+  },
+
+  list_invitations: async () => {
+    const rows = await auth_repository.list_invitations()
+    const now = Date.now()
+
+    return rows.map((row) => ({
+      ...row,
+      status: row.used_at
+        ? "used"
+        : row.revoked_at
+          ? "revoked"
+          : row.expires_at.getTime() <= now
+            ? "expired"
+            : "pending"
+    }))
+  },
+
+  revoke_invitation: async (id: number) => {
+    const invitation = await auth_repository.find_invitation(id)
+
+    if (!invitation) {
+      throw new ServerError(error_messages.not_found, 404)
+    }
+
+    if (invitation.used_at) {
+      throw new ServerError(error_messages.invitation_used, 409)
+    }
+
+    if (invitation.revoked_at) {
+      throw new ServerError(error_messages.invitation_revoked, 409)
+    }
+
+    if (invitation.expires_at.getTime() <= Date.now()) {
+      throw new ServerError(error_messages.invalid_invitation, 410)
+    }
+
+    await auth_repository.revoke_invitation(id)
+
+    return { message: "Invitación anulada." }
+  },
+
+  validate_invitation: async (token: string) => {
+    const invitation = await load_invitation(token)
+
+    if (!invitation.email || !invitation.role) {
+      throw new ServerError(error_messages.invalid_invitation, 410)
+    }
+
+    return {
+      email: invitation.email,
+      role: invitation.role,
+      expires_at: invitation.expires_at
+    }
+  },
+
+  signup: async (data: SignupDto) => {
+    const invitation = await load_invitation(data.token)
+    const email = invitation.email
+    const role = invitation.role
+
+    if (!email || !role) {
+      throw new ServerError(error_messages.invalid_invitation, 410)
+    }
+
+    if (await auth_repository.email_exists(email)) {
+      throw new ServerError(error_messages.email_taken, 409)
+    }
+
+    if (
+      await auth_repository.find_profile_by_document(data.ci, data.ci_ext)
+    ) {
+      throw new ServerError(error_messages.ci_taken, 409)
+    }
+
+    const password_hash = await hash_password(data.password)
+
+    const created = await db.transaction(async (tx) => {
+      const profile = await auth_repository.create_profile(
+        {
+          ci: data.ci,
+          ci_ext: data.ci_ext,
+          first_name: data.first_name,
+          last_name: data.last_name,
+          phone: data.phone,
+          email,
+          address: data.address ?? null
+        },
+        tx
+      )
+
+      if (!profile) {
+        throw new ServerError(error_messages.internal_error, 500)
+      }
+
+      const user = await auth_repository.create_user(
+        {
+          profile_id: profile.id,
+          email,
+          password: password_hash,
+          role
+        },
+        tx
+      )
+
+      if (!user) {
+        throw new ServerError(error_messages.internal_error, 500)
+      }
+
+      await auth_repository.consume_token(invitation.id, tx, user.id)
+
+      return user
+    })
+
+    const session_user = await auth_repository.find_session_user(created.id)
+
+    if (!session_user) {
+      throw new ServerError(error_messages.user_not_found, 404)
+    }
+
+    const tokens = await issue_session(session_user)
+    const me = await build_me(session_user.id)
+
+    return { ...tokens, user: me }
+  },
 
   forgot: async (data: ForgotDto) => {
     const email = data.email.trim().toLowerCase()

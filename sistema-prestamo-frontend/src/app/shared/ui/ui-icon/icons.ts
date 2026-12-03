@@ -41,6 +41,13 @@ export const available_icons = {
   clock: 'icon-[ri--time-line]',
   safe: 'icon-[ri--safe-2-line]',
   shield: 'icon-[ri--shield-check-line]',
+  edit: 'icon-[ri--edit-line]',
+  trash: 'icon-[ri--delete-bin-6-line]',
+  user_off: 'icon-[ri--user-forbid-line]',
+  user_check: 'icon-[ri--user-follow-line]',
+  copy: 'icon-[ri--file-copy-line]',
+  link: 'icon-[ri--link]',
+  send: 'icon-[ri--send-plane-line]',
 } as const;
 
 export type IconValue = keyof typeof available_icons;

@@ -1,10 +1,13 @@
-import { and, eq, isNull } from "drizzle-orm"
+import { and, count, desc, eq, gt, isNull } from "drizzle-orm"
 import type { user_role } from "~/auth/permissions"
 import db from "~/database"
+import { document_extension_values } from "~/database/enums"
 import type { db_executor } from "~/database/types"
 import { app_user_schema } from "../user/app_user.schema"
 import { profile_schema } from "../profile/profile.schema"
 import { auth_token_schema } from "./auth_token.schema"
+
+type document_extension = (typeof document_extension_values)[number]
 
 export type token_purpose = "invitation" | "password_reset" | "refresh"
 
@@ -102,10 +105,17 @@ export const auth_repository = {
     return row
   },
 
-  consume_token: async (id: number, executor: db_executor = db) => {
+  consume_token: async (
+    id: number,
+    executor: db_executor = db,
+    user_id: number | null = null
+  ) => {
     await executor
       .update(auth_token_schema)
-      .set({ used_at: new Date() })
+      .set({
+        used_at: new Date(),
+        ...(user_id !== null && { user_id })
+      })
       .where(eq(auth_token_schema.id, id))
   },
 
@@ -147,5 +157,144 @@ export const auth_repository = {
       .update(app_user_schema)
       .set({ password: password_hash })
       .where(eq(app_user_schema.id, user_id))
+  },
+
+  find_user_credentials: async (user_id: number) => {
+    const [row] = await db
+      .select({
+        id: app_user_schema.id,
+        password: app_user_schema.password
+      })
+      .from(app_user_schema)
+      .where(
+        and(
+          eq(app_user_schema.id, user_id),
+          isNull(app_user_schema.deleted_at)
+        )
+      )
+      .limit(1)
+
+    return row ?? null
+  },
+
+  email_exists: async (email: string) => {
+    const [row] = await db
+      .select({ id: app_user_schema.id })
+      .from(app_user_schema)
+      .where(eq(app_user_schema.email, email))
+      .limit(1)
+
+    return row !== undefined
+  },
+
+  find_pending_invitation: async (email: string) => {
+    const [row] = await db
+      .select({ id: auth_token_schema.id })
+      .from(auth_token_schema)
+      .where(
+        and(
+          eq(auth_token_schema.email, email),
+          eq(auth_token_schema.purpose, "invitation"),
+          isNull(auth_token_schema.used_at),
+          isNull(auth_token_schema.revoked_at),
+          gt(auth_token_schema.expires_at, new Date())
+        )
+      )
+      .limit(1)
+
+    return row ?? null
+  },
+
+  list_invitations: async () => {
+    return await db
+      .select({
+        id: auth_token_schema.id,
+        email: auth_token_schema.email,
+        role: auth_token_schema.role,
+        expires_at: auth_token_schema.expires_at,
+        used_at: auth_token_schema.used_at,
+        revoked_at: auth_token_schema.revoked_at,
+        created_at: auth_token_schema.created_at
+      })
+      .from(auth_token_schema)
+      .where(eq(auth_token_schema.purpose, "invitation"))
+      .orderBy(desc(auth_token_schema.created_at))
+  },
+
+  find_invitation: async (id: number) => {
+    const [row] = await db
+      .select()
+      .from(auth_token_schema)
+      .where(
+        and(
+          eq(auth_token_schema.id, id),
+          eq(auth_token_schema.purpose, "invitation")
+        )
+      )
+      .limit(1)
+
+    return row ?? null
+  },
+
+  revoke_invitation: async (id: number) => {
+    await db
+      .update(auth_token_schema)
+      .set({ revoked_at: new Date() })
+      .where(eq(auth_token_schema.id, id))
+  },
+
+  count_active_admins: async () => {
+    const [row] = await db
+      .select({ total: count() })
+      .from(app_user_schema)
+      .where(
+        and(
+          eq(app_user_schema.role, "admin"),
+          isNull(app_user_schema.deactivated_at),
+          isNull(app_user_schema.deleted_at)
+        )
+      )
+
+    return row?.total ?? 0
+  },
+
+  find_profile_by_document: async (ci: string, ci_ext: document_extension) => {
+    const [row] = await db
+      .select({ id: profile_schema.id })
+      .from(profile_schema)
+      .where(
+        and(
+          eq(profile_schema.ci, ci),
+          eq(profile_schema.ci_ext, ci_ext),
+          isNull(profile_schema.deleted_at)
+        )
+      )
+      .limit(1)
+
+    return row ?? null
+  },
+
+  create_profile: async (
+    data: typeof profile_schema.$inferInsert,
+    executor: db_executor = db
+  ) => {
+    const [row] = await executor
+      .insert(profile_schema)
+      .values(data)
+      .returning({ id: profile_schema.id })
+
+    return row
+  },
+
+  create_user: async (
+    data: typeof app_user_schema.$inferInsert,
+    executor: db_executor = db
+  ) => {
+    const [row] = await executor
+      .insert(app_user_schema)
+      .values(data)
+      .returning({ id: app_user_schema.id })
+
+    return row
   }
 }

@@ -16,6 +16,11 @@ export const auth_routes: Routes = [
     title: 'Restablecer contraseña',
     loadComponent: () => import('./pages/reset-page/reset-page'),
   },
+  {
+    path: 'signup/:token',
+    title: 'Completar registro',
+    loadComponent: () => import('./pages/signup-page/signup-page'),
+  },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   { path: '**', redirectTo: 'login' },
 ];

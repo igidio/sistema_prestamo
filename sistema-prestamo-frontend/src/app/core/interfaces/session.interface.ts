@@ -46,3 +46,19 @@ export interface ApiError {
   status: number;
   code?: string;
 }
+export interface InvitationInfo {
+  email: string;
+  role: user_role;
+  expires_at: string;
+}
+
+export interface SignupRequest {
+  token: string;
+  first_name: string;
+  last_name: string;
+  ci: string;
+  ci_ext: string;
+  phone: string;
+  address?: string;
+  password: string;
+}
