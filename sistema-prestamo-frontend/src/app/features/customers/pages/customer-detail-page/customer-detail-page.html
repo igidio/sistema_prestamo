@@ -1,0 +1,308 @@
+@if (customer(); as c) {
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+      <div class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-2xl font-bold tracking-tight">{{ c.first_name }} {{ c.last_name }}</h1>
+          <customer-rating-badge [rating]="c.credit_rating" />
+        </div>
+        <p class="text-sm text-base-content/60">CI {{ c.ci }}-{{ c.ci_ext }} · {{ c.phone }}</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        @if (can_edit()) {
+          <ui-button variant="ghost" icon="edit" label="Editar" (click)="open_edit_customer()" />
+          <ui-button
+            variant="primary"
+            icon="plus"
+            label="Agregar referencia"
+            (click)="open_create_reference()"
+          />
+        }
+        @if (can_admin()) {
+          <ui-button
+            variant="ghost"
+            [icon]="c.deactivated_at ? 'user_check' : 'user_off'"
+            [label]="c.deactivated_at ? 'Reactivar' : 'Desactivar'"
+            (click)="toggle_customer()"
+          />
+          <ui-button variant="error" icon="trash" label="Baja" (click)="ask_remove_customer()" />
+        }
+      </div>
+    </div>
+
+    @if (c.deactivated_at) {
+      <ui-alert variant="warning" label="Este cliente está inactivo." />
+    }
+
+    @if (c.has_overdue_loan) {
+      <ui-alert
+        variant="error"
+        [label]="
+          'El cliente tiene ' +
+          c.overdue_loan_count +
+          ' préstamo(s) vencido(s) con ' +
+          c.max_days_overdue +
+          ' días de atraso.'
+        "
+      />
+    }
+
+    <div class="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Préstamos</span>
+        <p class="text-xl font-semibold">{{ c.loan_count }}</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Vencidos</span>
+        <p class="text-xl font-semibold">{{ c.overdue_loan_count }}</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Atraso máximo</span>
+        <p class="text-xl font-semibold">{{ c.max_days_overdue }} días</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Referencias</span>
+        <p class="text-xl font-semibold">{{ c.references?.length ?? 0 }}</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      @for (tab of tabs; track tab.value) {
+        <ui-button
+          [variant]="active_tab() === tab.value ? 'primary' : 'ghost'"
+          [label]="tab.label"
+          (click)="select_tab(tab.value)"
+        />
+      }
+    </div>
+
+    @if (active_tab() === 'summary') {
+      <div class="flex flex-col gap-4">
+        <div class="grid gap-3 text-sm md:grid-cols-2">
+          <div>
+            <span class="text-base-content/60">Correo</span>
+            <p class="font-medium">{{ c.email || '—' }}</p>
+          </div>
+          <div>
+            <span class="text-base-content/60">Domicilio</span>
+            <p class="font-medium">{{ c.address || '—' }}</p>
+          </div>
+          <div>
+            <span class="text-base-content/60">Registrado</span>
+            <p class="font-medium">{{ c.created_at | date_dd_mm_yyyy }}</p>
+          </div>
+          <div>
+            <span class="text-base-content/60">Notas</span>
+            <p class="font-medium">{{ c.notes || '—' }}</p>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-lg font-semibold">Referencias personales</h3>
+            @if (can_edit()) {
+              <ui-button
+                size="sm"
+                variant="ghost"
+                icon="plus"
+                label="Agregar"
+                (click)="open_create_reference()"
+              />
+            }
+          </div>
+
+          @if ((c.references?.length ?? 0) === 0) {
+            <ui-alert variant="info" label="Sin referencias registradas." />
+          } @else {
+            <ui-table [fields]="reference_fields" [content]="reference_content()" />
+          }
+        </div>
+      </div>
+    }
+
+    @if (active_tab() === 'loans') {
+      @if ((history()?.loans?.length ?? 0) === 0) {
+        <ui-alert variant="info" label="Sin préstamos registrados." />
+      } @else {
+        <ui-table [fields]="loan_fields" [content]="loan_content()" />
+      }
+    }
+
+    @if (active_tab() === 'payments') {
+      @if ((history()?.payments?.length ?? 0) === 0) {
+        <ui-alert variant="info" label="Sin pagos registrados." />
+      } @else {
+        <ui-table [fields]="payment_fields" [content]="payment_content()" />
+      }
+    }
+
+    @if (active_tab() === 'collateral') {
+      @if ((history()?.collaterals?.length ?? 0) === 0) {
+        <ui-alert variant="info" label="Sin garantías registradas." />
+      } @else {
+        <ui-table [fields]="collateral_fields" [content]="collateral_content()" />
+      }
+    }
+  </div>
+
+  <ng-template #customer_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Editar cliente</h2>
+
+      @if (customer_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_customer($event)">
+        <div class="grid gap-3 md:grid-cols-[1fr_150px]">
+          <ui-field labelfield="Carnet" idfield="detail_ci" [field]="customer_form.ci" required>
+            <ui-input [field]="customer_form.ci" />
+          </ui-field>
+
+          <ui-field labelfield="Extensión" idfield="detail_ci_ext" [field]="customer_form.ci_ext">
+            <ui-select [options]="ci_ext_options" [field]="customer_form.ci_ext" />
+          </ui-field>
+        </div>
+
+        <div class="grid gap-3 md:grid-cols-2">
+          <ui-field
+            labelfield="Nombres"
+            idfield="detail_first_name"
+            [field]="customer_form.first_name"
+            required
+          >
+            <ui-input [field]="customer_form.first_name" />
+          </ui-field>
+          <ui-field
+            labelfield="Apellidos"
+            idfield="detail_last_name"
+            [field]="customer_form.last_name"
+            required
+          >
+            <ui-input [field]="customer_form.last_name" />
+          </ui-field>
+          <ui-field
+            labelfield="Teléfono"
+            idfield="detail_phone"
+            [field]="customer_form.phone"
+            required
+          >
+            <ui-input [field]="customer_form.phone" />
+          </ui-field>
+          <ui-field labelfield="Correo" idfield="detail_email" [field]="customer_form.email">
+            <ui-input type="email" [field]="customer_form.email" />
+          </ui-field>
+        </div>
+
+        <ui-field labelfield="Domicilio" idfield="detail_address" [field]="customer_form.address">
+          <ui-input [field]="customer_form.address" />
+        </ui-field>
+
+        <ui-field labelfield="Notas" idfield="detail_notes" [field]="customer_form.notes">
+          <ui-input [field]="customer_form.notes" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Guardar cambios"
+        />
+      </form>
+    </div>
+  </ng-template>
+
+  <ng-template #reference_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">
+        {{ editing_reference() ? 'Editar referencia' : 'Nueva referencia' }}
+      </h2>
+
+      @if (reference_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_reference($event)">
+        @if (!editing_reference()) {
+          <div class="grid gap-3 md:grid-cols-[1fr_150px]">
+            <ui-field labelfield="Carnet" idfield="ref_ci" [field]="reference_form.ci" required>
+              <ui-input [field]="reference_form.ci" />
+            </ui-field>
+            <ui-field labelfield="Extensión" idfield="ref_ci_ext" [field]="reference_form.ci_ext">
+              <ui-select [options]="ci_ext_options" [field]="reference_form.ci_ext" />
+            </ui-field>
+          </div>
+
+          <div class="grid gap-3 md:grid-cols-2">
+            <ui-field
+              labelfield="Nombres"
+              idfield="ref_first_name"
+              [field]="reference_form.first_name"
+              required
+            >
+              <ui-input [field]="reference_form.first_name" />
+            </ui-field>
+            <ui-field
+              labelfield="Apellidos"
+              idfield="ref_last_name"
+              [field]="reference_form.last_name"
+              required
+            >
+              <ui-input [field]="reference_form.last_name" />
+            </ui-field>
+            <ui-field
+              labelfield="Teléfono"
+              idfield="ref_phone"
+              [field]="reference_form.phone"
+              required
+            >
+              <ui-input [field]="reference_form.phone" />
+            </ui-field>
+          </div>
+        }
+
+        <ui-field
+          labelfield="Vínculo"
+          idfield="ref_relationship"
+          [field]="reference_form.relationship"
+        >
+          <ui-input [field]="reference_form.relationship" />
+        </ui-field>
+
+        <ui-field labelfield="Notas" idfield="ref_notes" [field]="reference_form.notes">
+          <ui-input [field]="reference_form.notes" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Guardar referencia"
+        />
+      </form>
+    </div>
+  </ng-template>
+
+  <ng-template #confirm_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Dar de baja</h2>
+      <p class="text-sm text-base-content/70">
+        ¿Dar de baja a {{ removing_customer()?.first_name }} {{ removing_customer()?.last_name }}?
+        Solo se permite si no tiene préstamos ni referencias.
+      </p>
+      <div class="flex justify-end gap-2">
+        <ui-button variant="ghost" label="Cancelar" (click)="close_modal()" />
+        <ui-button variant="error" label="Dar de baja" (click)="confirm_remove_customer()" />
+      </div>
+    </div>
+  </ng-template>
+} @else {
+  <div class="flex justify-center p-8">
+    <ui-icon icon="loading" class="animate-spin text-2xl text-primary" />
+  </div>
+}

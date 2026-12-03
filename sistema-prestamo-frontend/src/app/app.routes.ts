@@ -70,8 +70,13 @@ export const routes: Routes = [
       {
         path: 'customers',
         title: 'Clientes',
-        data: { title: 'Clientes' },
-        loadComponent: placeholder,
+        loadComponent: () => import('./features/customers/pages/customers-page/customers-page'),
+      },
+      {
+        path: 'customers/:id',
+        title: 'Ficha del cliente',
+        loadComponent: () =>
+          import('./features/customers/pages/customer-detail-page/customer-detail-page'),
       },
       {
         path: 'payments',

@@ -1,0 +1,134 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-bold tracking-tight">Clientes</h1>
+      <p class="text-sm text-base-content/60">Personas, referencias e historial de préstamos.</p>
+    </div>
+
+    @if (can_edit()) {
+      <ui-button variant="primary" icon="plus" label="Nuevo cliente" (click)="open_create()" />
+    }
+  </div>
+
+  <ui-card title="Filtros">
+    <form class="grid gap-3 md:grid-cols-[1fr_200px_180px_auto]" (submit)="submit_filters($event)">
+      <ui-field labelfield="Buscar" idfield="customer_q" [field]="filters_form.q">
+        <ui-input placeholder="CI, nombre o teléfono" [field]="filters_form.q" />
+      </ui-field>
+
+      <ui-field labelfield="Calificación" idfield="customer_rating" [field]="filters_form.rating">
+        <ui-select [options]="rating_options" [field]="filters_form.rating" />
+      </ui-field>
+
+      <ui-field labelfield="Estado" idfield="customer_active" [field]="filters_form.active">
+        <ui-select [options]="active_options" [field]="filters_form.active" />
+      </ui-field>
+
+      <div class="flex items-end gap-2">
+        <ui-button variant="primary" type="submit" icon="search" label="Buscar" />
+        <ui-button variant="ghost" label="Limpiar" (click)="clear_filters()" />
+      </div>
+    </form>
+  </ui-card>
+
+  <ui-card title="Listado">
+    <ui-table [fields]="fields" [content]="table_content()" [zebra]="true" />
+
+    <div class="mt-3 flex justify-end">
+      <ui-pagination
+        [total_items]="count()"
+        [items_per_page]="limit"
+        [page]="page()"
+        (pageChange)="on_page($event)"
+      />
+    </div>
+  </ui-card>
+</div>
+
+<ng-template #customer_modal>
+  <div class="flex flex-col gap-4">
+    <h2 class="text-xl font-bold tracking-tight">
+      {{ editing() ? 'Editar cliente' : 'Nuevo cliente' }}
+    </h2>
+
+    @if (form_error(); as message) {
+      <ui-alert variant="error" [label]="message" />
+    }
+
+    <form class="flex flex-col gap-4" (submit)="submit_customer($event)">
+      <div class="grid gap-3 md:grid-cols-[1fr_150px]">
+        <ui-field labelfield="Carnet" idfield="customer_ci" [field]="customer_form.ci" required>
+          <ui-input [field]="customer_form.ci" />
+        </ui-field>
+
+        <ui-field labelfield="Extensión" idfield="customer_ci_ext" [field]="customer_form.ci_ext">
+          <ui-select [options]="ci_ext_options" [field]="customer_form.ci_ext" />
+        </ui-field>
+      </div>
+
+      <div class="grid gap-3 md:grid-cols-2">
+        <ui-field
+          labelfield="Nombres"
+          idfield="customer_first_name"
+          [field]="customer_form.first_name"
+          required
+        >
+          <ui-input [field]="customer_form.first_name" />
+        </ui-field>
+
+        <ui-field
+          labelfield="Apellidos"
+          idfield="customer_last_name"
+          [field]="customer_form.last_name"
+          required
+        >
+          <ui-input [field]="customer_form.last_name" />
+        </ui-field>
+
+        <ui-field
+          labelfield="Teléfono"
+          idfield="customer_phone"
+          [field]="customer_form.phone"
+          required
+        >
+          <ui-input placeholder="+59170000000" [field]="customer_form.phone" />
+        </ui-field>
+
+        <ui-field labelfield="Correo" idfield="customer_email" [field]="customer_form.email">
+          <ui-input type="email" [field]="customer_form.email" />
+        </ui-field>
+      </div>
+
+      <ui-field labelfield="Domicilio" idfield="customer_address" [field]="customer_form.address">
+        <ui-input [field]="customer_form.address" />
+      </ui-field>
+
+      <ui-field labelfield="Notas" idfield="customer_notes" [field]="customer_form.notes">
+        <ui-input [field]="customer_form.notes" />
+      </ui-field>
+
+      <ui-button
+        variant="primary"
+        type="submit"
+        block
+        [disabled]="is_loading()"
+        [spin]="is_loading()"
+        label="Guardar cliente"
+      />
+    </form>
+  </div>
+</ng-template>
+
+<ng-template #confirm_modal>
+  <div class="flex flex-col gap-4">
+    <h2 class="text-xl font-bold tracking-tight">Dar de baja</h2>
+    <p class="text-sm text-base-content/70">
+      ¿Dar de baja a {{ removing()?.first_name }} {{ removing()?.last_name }}? Solo se permite si no
+      tiene préstamos ni referencias.
+    </p>
+    <div class="flex justify-end gap-2">
+      <ui-button variant="ghost" label="Cancelar" (click)="close_modal()" />
+      <ui-button variant="error" label="Dar de baja" (click)="confirm_remove()" />
+    </div>
+  </div>
+</ng-template>
