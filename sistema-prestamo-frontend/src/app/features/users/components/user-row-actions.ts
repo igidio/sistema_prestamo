@@ -12,7 +12,7 @@ import type { user_row } from '../services/users.service';
         size="sm"
         variant="ghost"
         [icon]="user().deactivated_at ? 'user_check' : 'user_off'"
-        [attr.aria-label]="user().deactivated_at ? 'Reactivar' : 'Desactivar'"
+        [aria-label]="user().deactivated_at ? 'Reactivar' : 'Desactivar'"
         (click)="toggle()"
       />
       <ui-button

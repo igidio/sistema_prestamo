@@ -19,7 +19,7 @@ import type { customer_reference } from '../services/customers.service';
           size="sm"
           variant="ghost"
           [icon]="reference().deactivated_at ? 'user_check' : 'user_off'"
-          [attr.aria-label]="reference().deactivated_at ? 'Reactivar' : 'Desactivar'"
+          [aria-label]="reference().deactivated_at ? 'Reactivar' : 'Desactivar'"
           (click)="toggle()"
         />
       </div>

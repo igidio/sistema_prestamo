@@ -27,7 +27,7 @@
         variant="ghost"
         size="sm"
         [icon]="show_password() ? 'eye-off' : 'eye'"
-        [attr.aria-label]="show_password() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        [aria-label]="show_password() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
         (click)="show_password.set(!show_password())"
       />
     </span>
@@ -55,6 +55,6 @@
   <a class="link link-hover text-base-content/65" routerLink="/"> Volver al inicio </a>
 </div>
 
-<p class="mt-6 text-center text-xs leading-relaxed text-base-content/50">
+<p class="mt-6 text-center text-xs leading-relaxed text-base-content/70">
   Si todavía no tienes cuenta, pide una invitación a un administrador.
 </p>

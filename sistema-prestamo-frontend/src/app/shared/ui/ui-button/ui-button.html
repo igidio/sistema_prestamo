@@ -1,4 +1,9 @@
-<button [class]="button_classes" [disabled]="disabled()" [type]="type()">
+<button
+  [class]="button_classes"
+  [disabled]="disabled()"
+  [type]="type()"
+  [attr.aria-label]="aria_label()"
+>
   <ng-content>
     <div class="flex items-center gap-2">
       @if (icon(); as icon_name) {

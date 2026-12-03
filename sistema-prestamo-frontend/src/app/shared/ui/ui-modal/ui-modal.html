@@ -1,8 +1,10 @@
-<dialog #modal_el [class]="dialog_classes">
+<dialog #modal_el [class]="dialog_classes" aria-label="Diálogo">
   <div [class]="['modal-box', size_class]">
     @if (modal_service.closable()) {
       <form method="dialog">
-        <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+        <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2" aria-label="Cerrar">
+          ✕
+        </button>
       </form>
     }
     @if (modal_service.show_content(); as _show) {
@@ -11,7 +13,7 @@
   </div>
   @if (show_backdrop) {
     <form method="dialog" class="modal-backdrop">
-      <button>close</button>
+      <button aria-label="Cerrar">close</button>
     </form>
   }
 </dialog>

@@ -16,7 +16,7 @@ import type { customer_row } from '../services/customers.service';
           size="sm"
           variant="ghost"
           [icon]="customer().deactivated_at ? 'user_check' : 'user_off'"
-          [attr.aria-label]="customer().deactivated_at ? 'Reactivar' : 'Desactivar'"
+          [aria-label]="customer().deactivated_at ? 'Reactivar' : 'Desactivar'"
           (click)="toggle()"
         />
         <ui-button

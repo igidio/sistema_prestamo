@@ -21,6 +21,7 @@ export class UiButton {
   shape = input<UiButtonShape | null>(null);
   icon = input<IconValue | null>(null);
   label = input<string | null>(null);
+  aria_label = input<string | null>(null, { alias: 'aria-label' });
   spin = input(false, { transform: booleanAttribute });
   block = input(false, { transform: booleanAttribute });
 

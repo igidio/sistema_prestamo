@@ -1,11 +1,14 @@
 <div [class]="drawer_classes">
-  <input
-    type="checkbox"
-    id="ui-drawer-toggle"
-    class="drawer-toggle"
-    [checked]="drawer_service.is_open()"
-    (change)="on_toggle_change($event)"
-  />
+  <div role="region" aria-label="Panel lateral">
+    <input
+      type="checkbox"
+      id="ui-drawer-toggle"
+      class="drawer-toggle"
+      aria-label="Abrir o cerrar panel lateral"
+      [checked]="drawer_service.is_open()"
+      (change)="on_toggle_change($event)"
+    />
+  </div>
   <div class="drawer-content">
     <ng-content />
   </div>

@@ -29,6 +29,7 @@ export class UiInputfile extends UiFieldControl implements FieldControllable {
   color = input<UiColors>();
   size = input<InputfileSize>('md');
   disabled = input(false, { transform: booleanAttribute });
+  aria_label = input<string | null>(null, { alias: 'aria-label' });
   file_selected = output<File | null>();
   readonly model = inject(InputDirective<string | number>).adapter;
 

@@ -383,7 +383,7 @@ export default class LoanDetailPage implements OnInit, OnDestroy {
     if (!loan) return;
 
     this.collect_model.set({
-      amount: loan.balance.toFixed(2),
+      amount: String(loan.balance),
       method: 'cash',
       kind: 'payment',
       paid_at: new Date().toISOString().slice(0, 10),
@@ -440,7 +440,7 @@ export default class LoanDetailPage implements OnInit, OnDestroy {
 
     this.renew_model.set({
       guarantee_type_id: String(loan.guarantee_type_id),
-      amount: loan.amount.toFixed(2),
+      amount: String(loan.amount),
       term_months: String(loan.term_months),
       payment_modality: loan.payment_modality,
       start_date: new Date().toISOString().slice(0, 10),
@@ -495,7 +495,7 @@ export default class LoanDetailPage implements OnInit, OnDestroy {
     if (!loan) return;
 
     this.waiver_model.set({
-      amount: loan.late_fee_due.toFixed(2),
+      amount: String(loan.late_fee_due),
       notes: '',
     });
     this.form_error.set(null);

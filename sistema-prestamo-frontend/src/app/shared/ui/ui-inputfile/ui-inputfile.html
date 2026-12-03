@@ -1,6 +1,7 @@
 <input
   type="file"
   [id]="id_value"
+  [attr.aria-label]="aria_label()"
   [accept]="_accept()"
   [multiple]="_multiple()"
   [disabled]="disabled()"

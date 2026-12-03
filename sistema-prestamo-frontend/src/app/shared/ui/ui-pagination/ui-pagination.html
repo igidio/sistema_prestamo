@@ -1,6 +1,11 @@
 <div class="join">
   @if (nav_buttons()) {
-    <button [class]="button_classes" [disabled]="page() <= 1" (click)="prev()">
+    <button
+      [class]="button_classes"
+      aria-label="Página anterior"
+      [disabled]="page() <= 1"
+      (click)="prev()"
+    >
       <ui-icon icon="chevron_left" />
     </button>
   }
@@ -14,7 +19,12 @@
     }
   }
   @if (nav_buttons()) {
-    <button [class]="button_classes" [disabled]="page() >= total_pages" (click)="next()">
+    <button
+      [class]="button_classes"
+      aria-label="Página siguiente"
+      [disabled]="page() >= total_pages"
+      (click)="next()"
+    >
       <ui-icon icon="chevron_right" />
     </button>
   }

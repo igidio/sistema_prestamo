@@ -105,6 +105,7 @@
       @if (can_edit()) {
         <ui-inputfile
           _accept="image/jpeg,image/png,image/webp"
+          aria-label="Agregar foto"
           (file_selected)="on_photo($event)"
         />
       }

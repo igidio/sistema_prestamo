@@ -164,7 +164,7 @@ export class CollateralDetail {
       brand: item.brand ?? '',
       model: item.model ?? '',
       location: item.location,
-      appraised_value: item.appraised_value.toFixed(2),
+      appraised_value: String(item.appraised_value),
       condition_notes: item.condition_notes ?? '',
     });
     this.form_error.set(null);
