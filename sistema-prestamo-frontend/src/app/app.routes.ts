@@ -88,8 +88,8 @@ export const routes: Routes = [
       {
         path: 'guarantee-types',
         title: 'Tipos y tasas',
-        data: { title: 'Tipos y tasas' },
-        loadComponent: placeholder,
+        loadComponent: () =>
+          import('./features/guarantee-types/pages/guarantee-types-page/guarantee-types-page'),
       },
       {
         path: 'w-notifications',

@@ -48,6 +48,8 @@ export const available_icons = {
   copy: 'icon-[ri--file-copy-line]',
   link: 'icon-[ri--link]',
   send: 'icon-[ri--send-plane-line]',
+  power: 'icon-[ri--shut-down-line]',
+  layers: 'icon-[ri--stack-line]',
 } as const;
 
 export type IconValue = keyof typeof available_icons;

@@ -1,6 +1,7 @@
 import { Elysia } from "elysia"
 import { envs } from "./config/envs"
 import { auth_routes } from "./modules/auth/auth.routes"
+import { guarantee_type_routes } from "./modules/guarantee_type/guarantee_type.routes"
 import { health_routes } from "./modules/health/health.routes"
 import { account_routes } from "./modules/user/account.routes"
 import { user_routes } from "./modules/user/user.routes"
@@ -12,6 +13,7 @@ const app = new Elysia()
   .use(auth_routes)
   .use(user_routes)
   .use(account_routes)
+  .use(guarantee_type_routes)
   .listen(envs.port)
 
 console.log(`API en http://${app.server?.hostname}:${app.server?.port}`)
