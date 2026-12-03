@@ -1,0 +1,10 @@
+<div [class]="tooltip_classes" [attr.data-tip]="content() ? null : tip()">
+  @if (content()) {
+    <div class="tooltip-content">
+      <ng-content select="[slot=content]">
+        <span>{{ tip() }}</span>
+      </ng-content>
+    </div>
+  }
+  <ng-content />
+</div>

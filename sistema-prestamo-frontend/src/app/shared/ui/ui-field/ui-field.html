@@ -1,0 +1,20 @@
+<fieldset class="fieldset">
+  <div class="flex items-center justify-between">
+    <label class="label font-semibold" [attr.for]="idfield() || null"
+      >{{ labelfield() }}
+      @if (required()) {
+        <span class="text-error font-bold">*</span>
+      }
+    </label>
+    <ng-content select="[slot=right]"></ng-content>
+  </div>
+  <ng-content />
+
+  <div [class]="is_error_message_fixed() ? 'min-h-0.5' : ''">
+    @if (field() && field()!().touched() && error_message()) {
+      <p class="text-error text-xs">
+        {{ error_message() }}
+      </p>
+    }
+  </div>
+</fieldset>

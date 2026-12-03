@@ -1,0 +1,10 @@
+<input
+  type="file"
+  [id]="id_value"
+  [accept]="_accept()"
+  [multiple]="_multiple()"
+  [disabled]="disabled()"
+  (change)="on_file_change($event)"
+  (blur)="model().touched()"
+  [class]="inputfile_classes"
+/>

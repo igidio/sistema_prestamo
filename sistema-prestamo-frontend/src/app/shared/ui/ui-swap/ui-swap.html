@@ -1,0 +1,13 @@
+<label [class]="swap_classes">
+  <input type="checkbox" [checked]="checked" (change)="toggle()" />
+  @if (swap_off; as item) {
+    <div class="swap-off">
+      <ng-container [ngTemplateOutlet]="item.templateRef()" />
+    </div>
+  }
+  @if (swap_on; as item) {
+    <div class="swap-on">
+      <ng-container [ngTemplateOutlet]="item.templateRef()" />
+    </div>
+  }
+</label>

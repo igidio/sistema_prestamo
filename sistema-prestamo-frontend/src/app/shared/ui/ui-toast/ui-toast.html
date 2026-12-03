@@ -1,0 +1,14 @@
+@for (group of toast_groups; track group[0]) {
+  <div
+    class="toast pointer-events-none z-50"
+    [class]="group[0]"
+    animate.enter="toast-enter"
+    animate.leave="toast-leave"
+  >
+    @for (item of group[1]; track item.id) {
+      <div [class]="alert_class(item.type)" class="pointer-events-auto">
+        <span>{{ item.message }}</span>
+      </div>
+    }
+  </div>
+}

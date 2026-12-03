@@ -12,8 +12,10 @@
     "db:seed": "bun run src/database/seed.ts"
   },
   "dependencies": {
+    "@elysiajs/bearer": "^1.4.4",
     "drizzle-orm": "0.45.4",
     "elysia": "latest",
+    "jose": "^6.2.19",
     "postgres": "3.4.10",
     "zod": "^4.6.7"
   },

@@ -1,0 +1,12 @@
+<button [class]="button_classes" [disabled]="disabled()" [type]="type()">
+  <ng-content>
+    <div class="flex items-center gap-2">
+      @if (icon(); as icon_name) {
+        <ui-icon [icon]="icon_name" [class.animate-spin]="spin()" />
+      }
+      @if (label(); as text) {
+        {{ text }}
+      }
+    </div>
+  </ng-content>
+</button>

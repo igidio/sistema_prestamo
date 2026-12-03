@@ -1,0 +1,23 @@
+<div class="breadcrumbs text-sm">
+  <ul>
+    @for (item of data(); track $index; let last = $last) {
+      <li>
+        @if (last) {
+          <span class="inline-flex items-center gap-2">
+            @if (item.icon) {
+              <ui-icon [icon]="item.icon!" />
+            }
+            {{ item.label }}
+          </span>
+        } @else {
+          <a [routerLink]="item.route" class="inline-flex items-center gap-2">
+            @if (item.icon) {
+              <ui-icon [icon]="item.icon!" />
+            }
+            {{ item.label }}
+          </a>
+        }
+      </li>
+    }
+  </ul>
+</div>

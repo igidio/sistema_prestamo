@@ -1,0 +1,34 @@
+@if (boxes()) {
+  <div class="grid grid-flow-col gap-5 text-center auto-cols-max">
+    @for (value of values(); track $index; let i = $index) {
+      <div class="flex flex-col p-4 bg-neutral rounded-box text-neutral-content">
+        <span class="countdown font-mono text-5xl">
+          <span [style.--value]="value" [style.--digits]="digits()"></span>
+        </span>
+        @if (labels() && labels()[i]) {
+          <span class="text-sm font-mono">{{ labels()[i] }}</span>
+        }
+      </div>
+    }
+  </div>
+} @else {
+  <div class="flex flex-wrap items-baseline gap-1">
+    @for (value of values(); track $index; let i = $index, first = $first) {
+      @if (!first && colons()) {
+        <span class="font-mono text-2xl">:</span>
+      }
+      <div [class]="item_classes">
+        <span class="countdown font-mono text-2xl">
+          <span [style.--value]="value" [style.--digits]="digits()"></span>
+        </span>
+        @if (labels() && labels()[i]) {
+          @if (label_position() === 'under') {
+            <span class="text-sm">{{ labels()[i] }}</span>
+          } @else {
+            <span>{{ labels()[i] }}</span>
+          }
+        }
+      </div>
+    }
+  </div>
+}

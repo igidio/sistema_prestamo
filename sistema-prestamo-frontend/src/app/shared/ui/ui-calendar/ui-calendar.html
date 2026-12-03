@@ -1,0 +1,16 @@
+@if (inputMode()) {
+  <input
+    #host
+    type="text"
+    [id]="id_value"
+    [class]="input_classes"
+    class="w-full"
+    [placeholder]="placeholder()"
+    [value]="value_text()"
+    [disabled]="disabled()"
+    readonly
+    (blur)="model().touched()"
+  />
+} @else {
+  <div #host class="vc" [attr.id]="id_value"></div>
+}

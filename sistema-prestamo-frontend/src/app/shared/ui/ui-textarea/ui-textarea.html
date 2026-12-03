@@ -1,0 +1,12 @@
+<textarea
+  [id]="id_value"
+  [rows]="rows()"
+  [placeholder]="placeholder()"
+  [readonly]="readonly()"
+  [disabled]="disabled()"
+  [class]="textarea_classes"
+  (input)="model().set(set_value($event.target!))"
+  (blur)="model().touched()"
+  class="w-full"
+  >{{ model().get() ?? '' }}</textarea
+>

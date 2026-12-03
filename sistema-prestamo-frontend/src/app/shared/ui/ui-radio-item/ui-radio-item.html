@@ -1,0 +1,11 @@
+<label class="flex items-center gap-2 cursor-pointer">
+  <input
+    type="radio"
+    [name]="group.get_name()"
+    [class]="group.get_radio_class()"
+    [checked]="group.get_selected() === value()"
+    [disabled]="group.is_disabled()"
+    (change)="group.on_select(value())"
+  />
+  <span class="label-text"><ng-content></ng-content></span>
+</label>

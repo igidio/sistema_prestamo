@@ -1,0 +1,12 @@
+<ul [class]="steps_classes">
+  @for (item of data(); track $index; let i = $index) {
+    <li class="step" [class]="step_color_class(item.color)">
+      @if (item.icon) {
+        <span class="step-icon">
+          <ui-icon [icon]="item.icon!" />
+        </span>
+      }
+      {{ item.label }}
+    </li>
+  }
+</ul>

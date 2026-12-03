@@ -1,0 +1,65 @@
+<div [class]="card_classes">
+  @if (image(); as image_url) {
+    <figure>
+      <img
+        [ngSrc]="image_url"
+        [alt]="image_alt()"
+        [width]="image_width()"
+        [height]="image_height()"
+      />
+    </figure>
+  }
+
+  @if (divided() && image()) {
+    <div class="divider my-0"></div>
+  }
+
+  <div [class]="body_classes">
+    <ng-content select="[slot=header]">
+      @if (header_label() || header_revert() || header_reload()) {
+        <div class="flex flex-row items-center justify-between pb-4">
+          <h2 class="card-title">
+            {{ header_label() }}
+            @if (header_loading()) {
+              <ui-loading size="sm" />
+            }
+          </h2>
+
+          <div class="flex flex-row gap-2">
+            @if (header_revert()) {
+              <ui-tooltip tip="Restore">
+                <ui-button
+                  icon="revert"
+                  shape="circle"
+                  variant="ghost"
+                  [disabled]="header_loading()"
+                  (click)="revert()"
+                />
+              </ui-tooltip>
+            }
+
+            @if (header_reload()) {
+              <ui-tooltip tip="Refresh">
+                <ui-button
+                  icon="reset"
+                  shape="circle"
+                  variant="ghost"
+                  [disabled]="header_loading()"
+                  (click)="reload()"
+                />
+              </ui-tooltip>
+            }
+          </div>
+        </div>
+      }
+    </ng-content>
+
+    @if (title(); as card_title) {
+      <h2 class="card-title">{{ card_title }}</h2>
+    }
+
+    <div [class]="content_classes">
+      <ng-content />
+    </div>
+  </div>
+</div>

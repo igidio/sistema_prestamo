@@ -1,0 +1,5 @@
+@if (indeterminate()) {
+  <progress [class]="progress_classes"></progress>
+} @else {
+  <progress [class]="progress_classes" [value]="value()" max="100"></progress>
+}

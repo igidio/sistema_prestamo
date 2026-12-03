@@ -1,0 +1,22 @@
+<span [class]="badge_classes">
+  <ng-content>
+    <div class="flex items-center gap-2">
+      @if (icon(); as icon_name) {
+        <ui-icon [icon]="icon_name" />
+      }
+      @if (label(); as text) {
+        {{ text }}
+      }
+      @if (on_dismiss(); as dismiss_fn) {
+        <button
+          type="button"
+          class="inline-flex items-center p-0.5 -me-1 -my-1 rounded-full hover:opacity-70 transition-opacity"
+          (click)="dismiss_fn()"
+          aria-label="Remove"
+        >
+          <ui-icon icon="close" />
+        </button>
+      }
+    </div>
+  </ng-content>
+</span>

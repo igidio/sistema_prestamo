@@ -1,13 +1,19 @@
-import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { ToggleThemeService } from './shared/services/toggle-theme.service';
+import { UiDrawer } from './shared/ui/ui-drawer/ui-drawer';
+import { UiModal } from './shared/ui/ui-modal/ui-modal';
+import { UiToast } from './shared/ui/ui-toast/ui-toast';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, UiDrawer, UiModal, UiToast],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './app.css',
 })
 export class App {
-  protected readonly title = signal('sistema-prestamo-frontend');
+  constructor() {
+    inject(ToggleThemeService).initialize();
+  }
 }

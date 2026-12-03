@@ -1,0 +1,14 @@
+<div [class]="tabs_classes">
+  @for (item of items(); track $index; let first = $first) {
+    <input
+      type="radio"
+      [name]="name()"
+      class="tab"
+      [attr.aria-label]="item.label()"
+      [attr.checked]="first ? '' : null"
+    />
+    <div class="tab-content bg-base-100 border-base-300 p-6">
+      <ng-container [ngTemplateOutlet]="item.templateRef()" />
+    </div>
+  }
+</div>

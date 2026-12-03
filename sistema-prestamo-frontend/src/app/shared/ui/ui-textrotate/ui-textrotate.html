@@ -1,0 +1,7 @@
+<span class="text-rotate">
+  <span>
+    @for (item of items(); track $index) {
+      <span><ng-container [ngTemplateOutlet]="item.templateRef()" /></span>
+    }
+  </span>
+</span>

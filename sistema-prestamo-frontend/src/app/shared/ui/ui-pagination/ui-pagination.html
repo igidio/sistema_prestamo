@@ -1,0 +1,21 @@
+<div class="join">
+  @if (nav_buttons()) {
+    <button [class]="button_classes" [disabled]="page() <= 1" (click)="prev()">
+      <ui-icon icon="chevron_left" />
+    </button>
+  }
+  @for (item of pages; track $index) {
+    @if (item.type === 'page') {
+      <button [class]="button_classes" [class.btn-active]="item.active" (click)="go_to(item.page)">
+        {{ item.page }}
+      </button>
+    } @else {
+      <button [class]="button_classes" disabled>...</button>
+    }
+  }
+  @if (nav_buttons()) {
+    <button [class]="button_classes" [disabled]="page() >= total_pages" (click)="next()">
+      <ui-icon icon="chevron_right" />
+    </button>
+  }
+</div>

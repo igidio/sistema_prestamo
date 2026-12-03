@@ -1,0 +1,138 @@
+<div class="relative w-full">
+  <div [class]="field_classes">
+    @if (selected_option(); as visual_option) {
+      @if (visual_option.image) {
+        <img
+          width="24"
+          height="24"
+          loading="lazy"
+          decoding="async"
+          [src]="visual_option.image"
+          alt=""
+          [class]="'size-6 shrink-0 object-cover ' + option_image_class(visual_option)"
+        />
+      } @else if (visual_option.icon) {
+        <ui-icon [icon]="visual_option.icon" class="shrink-0 opacity-70" aria-hidden="true" />
+      }
+    }
+
+    <input
+      #menu_input
+      type="text"
+      role="combobox"
+      class="grow min-w-0"
+      [id]="id_value"
+      [value]="query()"
+      [placeholder]="placeholder()"
+      [disabled]="disabled()"
+      [attr.aria-expanded]="is_open()"
+      [attr.aria-controls]="menu_id()"
+      [attr.aria-autocomplete]="'list'"
+      [attr.aria-haspopup]="'listbox'"
+      [attr.aria-activedescendant]="active_descendant()"
+      [attr.aria-invalid]="has_error() ? 'true' : null"
+      autocomplete="off"
+      (focus)="handle_focus()"
+      (blur)="handle_blur()"
+      (input)="handle_input(menu_input.value)"
+      (keydown)="handle_keydown($event)"
+    />
+
+    @if (is_loading()) {
+      <span class="loading loading-spinner loading-xs opacity-60" aria-hidden="true"></span>
+    } @else if (show_clear()) {
+      <button
+        type="button"
+        class="btn btn-ghost btn-xs btn-circle"
+        [attr.aria-label]="clear_label()"
+        (mousedown)="$event.preventDefault()"
+        (click)="clear_selection()"
+      >
+        <ui-icon icon="close" />
+      </button>
+    }
+
+    <ui-icon [icon]="chevron_icon()" class="pointer-events-none opacity-50" aria-hidden="true" />
+  </div>
+
+  @if (is_open()) {
+    <ul
+      [id]="menu_id()"
+      role="listbox"
+      [attr.aria-label]="list_label()"
+      class="menu absolute top-full left-0 z-50 mt-2 max-h-64 w-full flex-nowrap overflow-y-auto rounded-box border border-base-300 bg-base-100 p-2 shadow-lg"
+    >
+      @if (below_min_length()) {
+        <li role="none">
+          <span role="option" aria-disabled="true" aria-selected="false" class="menu-disabled">
+            {{ min_search_text() }}
+          </span>
+        </li>
+      } @else if (is_loading() && visible_options().length === 0) {
+        <li role="none">
+          <span role="option" aria-disabled="true" aria-selected="false" class="menu-disabled">
+            <span class="loading loading-dots loading-xs"></span>
+            {{ loading_text() }}
+          </span>
+        </li>
+      } @else if (visible_options().length === 0) {
+        <li role="none">
+          <span role="option" aria-disabled="true" aria-selected="false" class="menu-disabled">
+            {{ empty_text() }}
+          </span>
+        </li>
+      }
+
+      @for (option of visible_options(); track option.value; let index = $index) {
+        <li role="none">
+          <button
+            type="button"
+            role="option"
+            [id]="option_id(index)"
+            [attr.aria-selected]="is_selected(option)"
+            [attr.aria-disabled]="option.disabled ? 'true' : null"
+            [attr.aria-label]="shows_option_label(option) ? null : option.label"
+            [attr.title]="shows_option_label(option) ? null : option.label"
+            [class]="[
+              'flex flex-nowrap items-center gap-2 text-left',
+              is_selected(option) ? 'menu-active' : '',
+              active_index() === index ? 'menu-focus' : '',
+            ]"
+            [disabled]="option.disabled ?? false"
+            (mousedown)="$event.preventDefault()"
+            (click)="select_option(option)"
+          >
+            @if (option.image) {
+              <img
+                width="24"
+                height="24"
+                loading="lazy"
+                decoding="async"
+                [src]="option.image"
+                [alt]="option_image_alt(option)"
+                [class]="'size-6 shrink-0 object-cover ' + option_image_class(option)"
+              />
+            } @else if (option.icon) {
+              <ui-icon [icon]="option.icon" class="shrink-0 opacity-70" aria-hidden="true" />
+            }
+
+            @if (shows_option_label(option)) {
+              <span class="flex min-w-0 grow flex-col">
+                <span class="truncate">{{ option.label }}</span>
+                @if (option.description) {
+                  <span class="truncate text-xs opacity-60">{{ option.description }}</span>
+                }
+              </span>
+            } @else {
+              <span class="grow"></span>
+            }
+
+            @if (is_selected(option)) {
+              <ui-icon icon="success" class="shrink-0 text-success" aria-hidden="true" />
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</div>

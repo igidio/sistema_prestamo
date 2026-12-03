@@ -1,0 +1,12 @@
+<input
+  [type]="type()"
+  [id]="id_value"
+  [placeholder]="placeholder()"
+  [value]="model().get() ?? ''"
+  [readonly]="readonly()"
+  [disabled]="disabled()"
+  (input)="model().set(set_value($event.target!))"
+  (blur)="model().touched()"
+  [class]="input_classes"
+  class="w-full"
+/>

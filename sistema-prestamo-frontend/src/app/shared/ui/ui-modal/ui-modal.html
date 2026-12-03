@@ -1,0 +1,17 @@
+<dialog #modal_el [class]="dialog_classes">
+  <div [class]="['modal-box', size_class]">
+    @if (modal_service.closable()) {
+      <form method="dialog">
+        <button class="btn btn-sm btn-circle btn-ghost absolute right-2 top-2">✕</button>
+      </form>
+    }
+    @if (modal_service.show_content(); as _show) {
+      <ng-container [ngTemplateOutlet]="modal_service.options().content?.template ?? null" />
+    }
+  </div>
+  @if (show_backdrop) {
+    <form method="dialog" class="modal-backdrop">
+      <button>close</button>
+    </form>
+  }
+</dialog>

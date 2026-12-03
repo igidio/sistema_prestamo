@@ -1,0 +1,21 @@
+@if (href(); as link) {
+  <a [class]="avatar_classes" [href]="link">
+    <div [class]="inner_classes">
+      @if (src(); as image_src) {
+        <img [src]="image_src" [alt]="alt()" />
+      } @else {
+        <span [class]="placeholder_size_class">{{ placeholder() }}</span>
+      }
+    </div>
+  </a>
+} @else {
+  <div [class]="avatar_classes">
+    <div [class]="inner_classes">
+      @if (src(); as image_src) {
+        <img [src]="image_src" [alt]="alt()" />
+      } @else {
+        <span [class]="placeholder_size_class">{{ placeholder() }}</span>
+      }
+    </div>
+  </div>
+}

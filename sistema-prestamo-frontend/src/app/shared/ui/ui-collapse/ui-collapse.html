@@ -1,0 +1,16 @@
+<div [class]="collapse_classes">
+  @if (click_type() === 'outside') {
+    <input [id]="input_id" type="checkbox" class="peer" autocomplete="off" />
+    <label [for]="input_id" class="fixed inset-0 hidden peer-checked:block"></label>
+  } @else {
+    <input type="checkbox" autocomplete="off" />
+  }
+  <div [class]="title_classes">{{ title() }}</div>
+  <div
+    class="collapse-content text-sm"
+    [class.relative]="click_type() === 'outside'"
+    [class.z-1]="click_type() === 'outside'"
+  >
+    <ng-content />
+  </div>
+</div>

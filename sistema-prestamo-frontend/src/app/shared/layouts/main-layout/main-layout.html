@@ -1,0 +1,31 @@
+<div class="flex min-h-screen flex-col">
+  <header
+    class="flex items-center justify-between px-4 py-3 sticky top-0 z-10 left-0 navbar bg-base-300"
+  >
+    <h1 class="text-xl font-semibold">Ui Kit Angular DaisyUI</h1>
+    <ui-themecontroller type="toggle" />
+  </header>
+
+  <div class="flex bg-neutral-primary w-full">
+    <sidebar class="sticky w-32 md:w-48 top-16 h-[calc(100vh-65px)]" />
+    <main class="p-6 max-w-325 mx-auto h-full w-full gap-4 flex flex-col overflow-x-hidden">
+      @if (current_option(); as option) {
+        <div class="flex flex-col gap-4">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-2">
+            <h1 class="text-heading font-bold text-3xl">{{ option.label }}</h1>
+            @if (option.documentation) {
+              <a [href]="option.documentation" class="text-primary hover:text-brand"
+                >Full Documentation</a
+              >
+            } @else {
+              <div></div>
+            }
+          </div>
+
+          <hr class="border-default" />
+        </div>
+      }
+      <router-outlet />
+    </main>
+  </div>
+</div>

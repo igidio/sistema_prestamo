@@ -1,0 +1,26 @@
+<div [class]="rating_classes">
+  @if (half()) {
+    <input
+      type="radio"
+      [name]="_name()"
+      class="rating-hidden"
+      [checked]="model().get() === 0"
+      (click)="clear_rating()"
+    />
+  }
+  @for (i of slots; track i; let idx = $index) {
+    @let value = half() ? (idx + 1) / 2 : idx + 1;
+    <input
+      type="radio"
+      [name]="_name()"
+      [class]="[
+        ...mask_class(),
+        color_for(star_index(idx)),
+        half() && idx % 2 === 1 ? 'mask-half-2' : half() ? 'mask-half-1' : '',
+      ]"
+      [disabled]="readonly()"
+      [checked]="half() ? (idx + 1) / 2 === model().get() : idx + 1 === model().get()"
+      (change)="select_rating(value)"
+    />
+  }
+</div>

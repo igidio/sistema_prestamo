@@ -1,0 +1,17 @@
+<select
+  [id]="id_value"
+  [disabled]="disabled()"
+  [class]="select_classes"
+  (change)="model().set(set_value($event.target!))"
+  (blur)="model().touched()"
+  class="w-full"
+>
+  @if (placeholder()) {
+    <option value="" disabled selected>{{ placeholder() }}</option>
+  }
+  @for (option of options(); track option.value) {
+    <option [value]="option.value" [selected]="model().get() === option.value">
+      {{ option.label }}
+    </option>
+  }
+</select>

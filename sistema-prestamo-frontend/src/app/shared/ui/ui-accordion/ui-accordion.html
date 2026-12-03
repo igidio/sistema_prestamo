@@ -1,0 +1,37 @@
+@if (join()) {
+  <div class="join join-vertical bg-base-100 w-full">
+    @for (item of items(); track item.value()) {
+      <div [class]="item_classes">
+        <input
+          type="radio"
+          [name]="name()"
+          [value]="item.value()"
+          [checked]="value() === item.value()"
+          (change)="select(item.value())"
+          autocomplete="off"
+        />
+        <div class="collapse-title font-semibold">{{ item.title() }}</div>
+        <div class="collapse-content text-sm">
+          <ng-container [ngTemplateOutlet]="item.templateRef()" />
+        </div>
+      </div>
+    }
+  </div>
+} @else {
+  @for (item of items(); track item.value()) {
+    <div [class]="item_classes" class="mb-2">
+      <input
+        type="radio"
+        [name]="name()"
+        [value]="item.value()"
+        [checked]="value() === item.value()"
+        (change)="select(item.value())"
+        autocomplete="off"
+      />
+      <div class="collapse-title font-semibold">{{ item.title() }}</div>
+      <div class="collapse-content text-sm">
+        <ng-container [ngTemplateOutlet]="item.templateRef()" />
+      </div>
+    </div>
+  }
+}

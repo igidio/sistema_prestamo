@@ -1,0 +1,143 @@
+<div>
+  <div class="flex flex-col gap-4">
+    <ng-content select="[slot=pre-table]" />
+
+    @if (content()) {
+      <span class="text-base-content/70 text-end text-sm">
+        Showing <b>{{ showing_from() }}</b
+        >-<b>{{ showing_to() }}</b> of <b>{{ content()!.count }}</b> results
+      </span>
+    }
+
+    <div [class]="wrapper_classes">
+      <table #table_ref [class]="table_classes">
+        <thead>
+          <tr>
+            @if (expandable()) {
+              <th scope="col" class="w-10"></th>
+            }
+            @for (field of fields(); track field.label; let field_idx = $index) {
+              <th
+                scope="col"
+                [class]="header_cell_classes(field)"
+                [style.left.px]="sticky_left(field_idx)"
+                [style.right.px]="sticky_right(field_idx)"
+              >
+                @if (field.label) {
+                  <button
+                    type="button"
+                    [class]="field_sort_header_classes(field)"
+                    (click)="sort_by_field(field)"
+                  >
+                    {{ field.label }}
+                    @if (field_has_sort_icon(field)) {
+                      <ui-icon [icon]="field_sort_icon(field)!" class="w-4 h-4 inline-block" />
+                    }
+                  </button>
+                }
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @if (show_loading()) {
+            <tr>
+              <td
+                class="w-full p-12 text-center"
+                [attr.colspan]="fields().length + (expandable() ? 1 : 0)"
+              >
+                <div class="flex flex-col items-center gap-3 py-6">
+                  <ui-icon icon="loading" class="text-4xl text-base-content/60 animate-spin" />
+                  <span class="text-base-content text-base font-medium">Loading data...</span>
+                  <span class="text-base-content/70 text-sm"
+                    >Please wait while the data loads.</span
+                  >
+                </div>
+              </td>
+            </tr>
+          } @else if (show_empty()) {
+            <tr>
+              <td
+                class="w-full p-12 text-center"
+                [attr.colspan]="fields().length + (expandable() ? 1 : 0)"
+              >
+                <div class="flex flex-col items-center gap-3 py-6">
+                  <ui-icon icon="table" class="text-3xl text-base-content/60" />
+                  <span class="text-base-content text-base font-medium">No records found</span>
+                  <span class="text-base-content/70 text-sm"
+                    >No data found matching the current criteria.</span
+                  >
+                </div>
+              </td>
+            </tr>
+          } @else {
+            @for (row of content()!.data; track $index; let row_idx = $index) {
+              <tr [class]="['border-b border-base-200', row_classes(row_idx)]">
+                @if (expandable()) {
+                  <td class="px-6 py-4 whitespace-nowrap w-10">
+                    <ui-button
+                      [icon]="is_expanded(row_idx) ? 'chevron_up' : 'chevron_down'"
+                      size="xs"
+                      shape="circle"
+                      variant="ghost"
+                      (click)="toggle_expanded(row_idx)"
+                    />
+                  </td>
+                }
+                @for (field of fields(); track field.label; let field_idx = $index) {
+                  <td
+                    class="px-6 py-4 whitespace-nowrap"
+                    [class]="cell_classes(field, row_idx)"
+                    [style.left.px]="sticky_left(field_idx)"
+                    [style.right.px]="sticky_right(field_idx)"
+                    [style.cursor]="cell_style(field)"
+                    (click)="field.onClick?.(row)"
+                  >
+                    @if (field.component) {
+                      <ng-container
+                        *ngComponentOutlet="
+                          field.component;
+                          inputs: get_component_inputs(field, row)
+                        "
+                      />
+                    } @else if (field.isHtml) {
+                      <span [innerHTML]="field.getValue!(row)"></span>
+                    } @else {
+                      <span>{{ field.getValue!(row) }}</span>
+                    }
+                  </td>
+                }
+              </tr>
+              @if (expandable() && is_expanded(row_idx)) {
+                <tr class="bg-base-200 border-b border-base-200">
+                  <td></td>
+                  <td [attr.colspan]="fields().length" class="p-4">
+                    <div class="flex flex-col gap-2 text-sm text-base-content/70">
+                      @if (expandable()!.label) {
+                        <span class="text-base-content font-bold">{{ expandable()!.label }}</span>
+                      }
+                      @if (expandable()!.component) {
+                        <ng-container
+                          *ngComponentOutlet="
+                            expandable()!.component!;
+                            inputs: get_component_inputs(expandable()!, row)
+                          "
+                        />
+                      } @else if (expandable()!.isHtml) {
+                        <span [innerHTML]="expandable()!.getValue!(row)"></span>
+                      } @else {
+                        <span>{{ expandable()!.getValue!(row) }}</span>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ng-content select="[slot=post-table]" />
+  </div>
+</div>

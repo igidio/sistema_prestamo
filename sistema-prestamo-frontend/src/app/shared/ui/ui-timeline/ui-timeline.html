@@ -1,0 +1,30 @@
+<ul [class]="timeline_classes">
+  @for (item of data(); track $index; let i = $index) {
+    <li>
+      @if (i > 0) {
+        <hr [class]="hr_color_class(item.color)" />
+      }
+      @if (item.subtitle) {
+        <div class="timeline-start timeline-box">{{ item.subtitle }}</div>
+      }
+      <div class="timeline-middle">
+        @if (item.icon) {
+          <ui-icon [icon]="item.icon" [class]="icon_color_class(item.color)" />
+        } @else {
+          <ui-icon icon="success" [class]="icon_color_class(item.color)" />
+        }
+      </div>
+      @if (item.text) {
+        <div class="timeline-end timeline-box">
+          {{ item.text }}
+          @if (item.description) {
+            <div class="text-sm opacity-70 mt-1">{{ item.description }}</div>
+          }
+        </div>
+      }
+      @if (is_not_last(i)) {
+        <hr [class]="hr_color_class(item.color)" />
+      }
+    </li>
+  }
+</ul>

@@ -1,0 +1,36 @@
+@switch (type()) {
+  @case ('toggle') {
+    <input
+      type="checkbox"
+      class="toggle theme-controller"
+      [checked]="checked"
+      (change)="on_change()"
+    />
+  }
+  @case ('checkbox') {
+    <input
+      type="checkbox"
+      class="checkbox theme-controller"
+      [checked]="checked"
+      (change)="on_change()"
+    />
+  }
+  @case ('swap') {
+    <label class="swap swap-rotate">
+      <input type="checkbox" class="theme-controller" [checked]="checked" (change)="on_change()" />
+      <div class="swap-off">
+        <ui-icon icon="sun" />
+      </div>
+      <div class="swap-on">
+        <ui-icon icon="moon" />
+      </div>
+    </label>
+  }
+  @case ('icon_inside') {
+    <label class="toggle text-base-content text-xs">
+      <input type="checkbox" class="theme-controller" [checked]="checked" (change)="on_change()" />
+      <ui-icon icon="sun" />
+      <ui-icon icon="moon" />
+    </label>
+  }
+}

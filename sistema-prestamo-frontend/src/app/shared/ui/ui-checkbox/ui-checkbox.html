@@ -1,0 +1,16 @@
+<div class="flex flex-wrap items-center gap-4">
+  @for (item of data(); track item.value; let idx = $index) {
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input
+        [id]="`${id_value}${idx == 0 ? '' : `-${idx}`}`"
+        type="checkbox"
+        [name]="name()"
+        [class]="checkbox_classes"
+        [checked]="is_checked(item.value)"
+        [disabled]="disabled()"
+        (change)="toggle_value(item.value, $event)"
+      />
+      <span class="label-text">{{ item.label }}</span>
+    </label>
+  }
+</div>

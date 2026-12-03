@@ -1,0 +1,13 @@
+<input
+  type="range"
+  [id]="id_value"
+  [min]="min()"
+  [max]="max()"
+  [step]="step()"
+  [disabled]="disabled()"
+  [class]="range_classes"
+  [value]="model().get() ?? min()"
+  (input)="model().set(range_value($event))"
+  (blur)="model().touched()"
+  class="w-full"
+/>

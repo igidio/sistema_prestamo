@@ -1,0 +1,12 @@
+<div role="alert" [class]="alert_classes" class="flex">
+  <ng-content>
+    <div class="flex items-center gap-2">
+      @if (icon(); as icon_name) {
+        <ui-icon [icon]="icon_name" />
+      }
+      @if (label(); as text) {
+        {{ text }}
+      }
+    </div>
+  </ng-content>
+</div>

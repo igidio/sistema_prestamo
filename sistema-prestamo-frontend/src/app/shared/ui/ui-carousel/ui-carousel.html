@@ -1,0 +1,22 @@
+<div [class]="carousel_classes">
+  @for (item of items(); track $index; let i = $index) {
+    <div [id]="item_id(i)" [class]="prevnext() ? 'carousel-item relative w-full' : 'carousel-item'">
+      <ng-container [ngTemplateOutlet]="item.templateRef()" />
+      @if (prevnext()) {
+        <div
+          class="absolute flex justify-between transform -translate-y-1/2 left-5 right-5 top-1/2"
+        >
+          <a [href]="'#' + item_id(prev_index(i))" class="btn btn-circle">❮</a>
+          <a [href]="'#' + item_id(next_index(i))" class="btn btn-circle">❯</a>
+        </div>
+      }
+    </div>
+  }
+</div>
+@if (indicator()) {
+  <div class="flex justify-center w-full py-2 gap-2">
+    @for (item of items(); track $index; let i = $index) {
+      <a [href]="'#' + item_id(i)" class="btn btn-xs">{{ i + 1 }}</a>
+    }
+  </div>
+}

@@ -1,0 +1,9 @@
+<input
+  type="checkbox"
+  [id]="id_value"
+  [disabled]="disabled()"
+  [class]="toggle_classes"
+  [checked]="model().get()"
+  (change)="model().set(toggle_checked($event))"
+  (blur)="model().touched()"
+/>

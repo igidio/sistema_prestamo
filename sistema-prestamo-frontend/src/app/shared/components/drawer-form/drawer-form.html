@@ -1,0 +1,49 @@
+<div class="flex flex-col h-full">
+  <div class="flex items-center justify-between pb-4 md:pb-5 border-b border-base-300 shrink-0 p-4">
+    <ng-content select="[header]">
+      @if (title() || closable()) {
+        @if (title()) {
+          <h5 class="text-lg font-medium text-base-content">{{ title() }}</h5>
+        }
+        @if (closable()) {
+          <ui-button
+            icon="close"
+            shape="circle"
+            variant="ghost"
+            class="ms-auto"
+            (click)="drawer_service.close()"
+          />
+        }
+      }
+    </ng-content>
+  </div>
+
+  <div class="flex-1 overflow-y-auto py-4 md:py-6">
+    <ng-content></ng-content>
+  </div>
+
+  @if (show_footer()) {
+    <div
+      class="flex items-center justify-end gap-2 pt-4 md:pt-5 border-t border-base-300 shrink-0 p-4"
+    >
+      <ng-content select="[footer]">
+        @if (buttons().length > 0) {
+          @for (button of buttons(); track $index) {
+            <ui-button
+              [size]="button.size ?? 'sm'"
+              [variant]="button.variant ?? 'secondary'"
+              [label]="button.label ?? null"
+              [icon]="button.icon ?? null"
+              [disabled]="buttons_disabled() || (button.disabled ?? false)"
+              [spin]="button.spin ?? false"
+              [block]="button.block ?? false"
+              [shape]="button.shape ?? null"
+              [_style]="button._style ?? null"
+              (click)="on_button_click(button.action)"
+            />
+          }
+        }
+      </ng-content>
+    </div>
+  }
+</div>
