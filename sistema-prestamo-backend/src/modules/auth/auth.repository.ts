@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, isNull } from "drizzle-orm"
+import { and, count, desc, eq, gt, isNull, or } from "drizzle-orm"
 import type { user_role } from "~/auth/permissions"
 import db from "~/database"
 import { document_extension_values } from "~/database/enums"
@@ -14,6 +14,7 @@ export type token_purpose = "invitation" | "password_reset" | "refresh"
 export type session_user = {
   id: number
   profile_id: number
+  username: string
   email: string
   role: user_role
   deactivated_at: Date | null
@@ -22,12 +23,31 @@ export type session_user = {
 const session_columns = {
   id: app_user_schema.id,
   profile_id: app_user_schema.profile_id,
+  username: app_user_schema.username,
   email: app_user_schema.email,
   role: app_user_schema.role,
   deactivated_at: app_user_schema.deactivated_at
 }
 
 export const auth_repository = {
+  find_user_by_identifier: async (identifier: string) => {
+    const [row] = await db
+      .select({ ...session_columns, password: app_user_schema.password })
+      .from(app_user_schema)
+      .where(
+        and(
+          or(
+            eq(app_user_schema.email, identifier),
+            eq(app_user_schema.username, identifier)
+          ),
+          isNull(app_user_schema.deleted_at)
+        )
+      )
+      .limit(1)
+
+    return row ?? null
+  },
+
   find_user_by_email: async (email: string) => {
     const [row] = await db
       .select({ ...session_columns, password: app_user_schema.password })
@@ -185,6 +205,16 @@ export const auth_repository = {
       .limit(1)
 
     return row !== undefined
+  },
+
+  find_user_by_username: async (username: string) => {
+    const [row] = await db
+      .select({ id: app_user_schema.id })
+      .from(app_user_schema)
+      .where(eq(app_user_schema.username, username))
+      .limit(1)
+
+    return row ?? null
   },
 
   find_pending_invitation: async (email: string) => {

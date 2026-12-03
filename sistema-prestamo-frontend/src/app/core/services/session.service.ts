@@ -84,10 +84,10 @@ export class SessionService {
     }
   }
 
-  async login(email: string, password: string): Promise<SessionUser> {
+  async login(identifier: string, password: string): Promise<SessionUser> {
     const response = await firstValueFrom(
       this.http.post<LoginResponse>(`${environment.api_url}/api/auth/login`, {
-        email,
+        identifier,
         password,
       }),
     );

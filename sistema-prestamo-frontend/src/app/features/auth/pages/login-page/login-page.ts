@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { email, form, maxLength, required, submit } from '@angular/forms/signals';
+import { form, maxLength, required, submit } from '@angular/forms/signals';
 import { Router, RouterLink } from '@angular/router';
 import type { ApiError } from '../../../../core/interfaces/session.interface';
 import { SessionService } from '../../../../core/services/session.service';
@@ -10,7 +10,7 @@ import { UiIcon } from '../../../../shared/ui/ui-icon/ui-icon';
 import { UiInput } from '../../../../shared/ui/ui-input/ui-input';
 
 interface LoginForm {
-  email: string;
+  identifier: string;
   password: string;
 }
 
@@ -24,13 +24,12 @@ export default class LoginPage {
   private session = inject(SessionService);
   private router = inject(Router);
 
-  model = signal<LoginForm>({ email: '', password: '' });
+  model = signal<LoginForm>({ identifier: '', password: '' });
 
   form = form(this.model, (path) => {
-    required(path.email, { message: 'Ingresa tu correo.' });
-    email(path.email, { message: 'Ingresa un correo válido.' });
-    maxLength(path.email, 120, {
-      message: 'El correo no puede superar los 120 caracteres.',
+    required(path.identifier, { message: 'Ingresa tu usuario o correo.' });
+    maxLength(path.identifier, 120, {
+      message: 'El usuario o correo no puede superar los 120 caracteres.',
     });
 
     required(path.password, { message: 'Ingresa tu contraseña.' });
@@ -56,7 +55,7 @@ export default class LoginPage {
       this.is_loading.set(true);
 
       try {
-        await this.session.login(value.email.trim(), value.password);
+        await this.session.login(value.identifier.trim(), value.password);
         await this.router.navigate(['/dashboard']);
       } catch (error) {
         const api_error = (error as { error?: ApiError }).error;

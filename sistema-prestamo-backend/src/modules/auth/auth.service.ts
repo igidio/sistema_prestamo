@@ -29,6 +29,7 @@ const refresh_reuse_grace_ms = 60 * 1000
 const issue_session = async (user: session_user) => {
   const access_token = await sign_access_token({
     id: user.id,
+    username: user.username,
     email: user.email,
     role: user.role
   })
@@ -52,6 +53,7 @@ const build_me = async (user_id: number) => {
 
   return {
     id: user.id,
+    username: user.username,
     email: user.email,
     role: user.role,
     profile: {
@@ -97,13 +99,36 @@ const load_invitation = async (token: string) => {
   return invitation
 }
 
+const username_base = (email: string) => {
+  const candidate = email
+    .split("@")[0]
+    ?.toLowerCase()
+    .replace(/[^a-z0-9._-]/g, "")
+    .slice(0, 50)
+
+  return candidate && candidate.length >= 3 ? candidate : "usuario"
+}
+
+const build_username = async (email: string) => {
+  const base = username_base(email)
+  let candidate = base
+  let suffix = 1
+
+  while (await auth_repository.find_user_by_username(candidate)) {
+    candidate = `${base}${suffix}`
+    suffix += 1
+  }
+
+  return candidate
+}
+
 export const auth_service = {
   find_authenticated: async (id: number) =>
     await auth_repository.find_session_user(id),
 
   login: async (data: LoginDto) => {
-    const email = data.email.trim().toLowerCase()
-    const user = await auth_repository.find_user_by_email(email)
+    const identifier = data.identifier.trim().toLowerCase()
+    const user = await auth_repository.find_user_by_identifier(identifier)
     const valid =
       user !== null && (await verify_password(data.password, user.password))
 
@@ -283,6 +308,7 @@ export const auth_service = {
     }
 
     const password_hash = await hash_password(data.password)
+    const username = await build_username(email)
 
     const created = await db.transaction(async (tx) => {
       const profile = await auth_repository.create_profile(
@@ -305,6 +331,7 @@ export const auth_service = {
       const user = await auth_repository.create_user(
         {
           profile_id: profile.id,
+          username,
           email,
           password: password_hash,
           role

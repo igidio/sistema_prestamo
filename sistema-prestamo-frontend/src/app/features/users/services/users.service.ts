@@ -7,6 +7,7 @@ import type { user_role } from '../../../core/interfaces/session.interface';
 export interface user_row {
   id: number;
   profile_id: number;
+  username: string;
   email: string;
   role: user_role;
   deactivated_at: string | null;
@@ -95,7 +96,10 @@ export class UsersService {
   async update(
     id: number,
     data: Partial<
-      Pick<user_row, 'first_name' | 'last_name' | 'phone' | 'email' | 'address' | 'role'>
+      Pick<
+        user_row,
+        'first_name' | 'last_name' | 'phone' | 'username' | 'email' | 'address' | 'role'
+      >
     >,
   ): Promise<user_row> {
     return await firstValueFrom(this.http.patch<user_row>(`${this.base_url}/api/user/${id}`, data));

@@ -10,6 +10,7 @@ import { app_user_schema } from "./app_user.schema"
 const user_columns = {
   id: app_user_schema.id,
   profile_id: app_user_schema.profile_id,
+  username: app_user_schema.username,
   email: app_user_schema.email,
   role: app_user_schema.role,
   deactivated_at: app_user_schema.deactivated_at,
@@ -53,6 +54,7 @@ export const user_repository = {
       const search = or(
         ilike(profile_schema.first_name, term),
         ilike(profile_schema.last_name, term),
+        ilike(app_user_schema.username, term),
         ilike(app_user_schema.email, term),
         ilike(profile_schema.ci, term)
       )
@@ -108,7 +110,7 @@ export const user_repository = {
 
   update_app_user: async (
     id: number,
-    data: { email?: string; role?: user_role },
+    data: { username?: string; email?: string; role?: user_role },
     executor: db_executor = db
   ) => {
     await executor

@@ -8,6 +8,7 @@ export const app_user_schema = pgTable("app_user", {
     .notNull()
     .unique()
     .references(() => profile_schema.id, { onDelete: "restrict", onUpdate: "cascade" }),
+  username: varchar("username", { length: 60 }).notNull().unique(),
   email: varchar("email", { length: 120 }).notNull().unique(),
   password: varchar("password", { length: 255 }).notNull(),
   role: user_role_enum("role").notNull(),

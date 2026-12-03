@@ -17,6 +17,7 @@ export const UserUpdateSchema = z.object({
   first_name: z.string().min(1).max(80).optional().describe("Nombres."),
   last_name: z.string().min(1).max(80).optional().describe("Apellidos."),
   phone: z.string().min(7).max(20).optional().describe("Teléfono."),
+  username: z.string().min(3).max(60).optional().describe("Nombre de usuario."),
   email: z.email().optional().describe("Correo de acceso y contacto."),
   address: z.string().max(200).optional().describe("Domicilio."),
   role: z.enum(user_roles).optional().describe("Rol del usuario.")

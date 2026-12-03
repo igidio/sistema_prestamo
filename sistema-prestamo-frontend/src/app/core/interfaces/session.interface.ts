@@ -25,6 +25,7 @@ export interface SessionProfile {
 
 export interface SessionUser {
   id: number;
+  username: string;
   email: string;
   role: user_role;
   profile: SessionProfile;

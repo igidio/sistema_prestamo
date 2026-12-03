@@ -4,6 +4,7 @@ import { envs } from "~/config/envs"
 
 export type access_payload = {
   id: number
+  username: string
   email: string
   role: user_role
 }
@@ -22,6 +23,7 @@ export const verify_access_token = async (token: string) => {
     const { payload } = await jwtVerify(token, secret)
 
     if (typeof payload.id !== "number") return null
+    if (typeof payload.username !== "string") return null
     if (typeof payload.email !== "string") return null
     if (typeof payload.role !== "string") return null
 

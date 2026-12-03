@@ -76,7 +76,22 @@ export const user_service = {
       data = { ...data, email }
     }
 
-    const app_data: { email?: string; role?: UserUpdate["role"] } = {}
+    if (data.username) {
+      const username = data.username.trim().toLowerCase()
+      const existing = await auth_repository.find_user_by_username(username)
+
+      if (existing && existing.id !== id) {
+        throw new ServerError(error_messages.username_taken, 409)
+      }
+
+      data = { ...data, username }
+    }
+
+    const app_data: {
+      username?: string
+      email?: string
+      role?: UserUpdate["role"]
+    } = {}
     const profile_data: {
       first_name?: string
       last_name?: string
@@ -85,6 +100,7 @@ export const user_service = {
       address?: string
     } = {}
 
+    if (data.username) app_data.username = data.username
     if (data.email) app_data.email = data.email
     if (data.role) app_data.role = data.role
     if (data.first_name !== undefined) profile_data.first_name = data.first_name

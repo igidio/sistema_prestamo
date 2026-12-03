@@ -89,6 +89,7 @@ export default class UsersPage {
     first_name: '',
     last_name: '',
     phone: '',
+    username: '',
     email: '',
     address: '',
     role: 'advisor' as user_role,
@@ -97,6 +98,7 @@ export default class UsersPage {
     required(path.first_name, { message: 'Ingresa los nombres.' });
     required(path.last_name, { message: 'Ingresa los apellidos.' });
     required(path.phone, { message: 'Ingresa el teléfono.' });
+    required(path.username, { message: 'Ingresa el nombre de usuario.' });
     required(path.email, { message: 'Ingresa el correo.' });
     email(path.email, { message: 'Ingresa un correo válido.' });
   });
@@ -138,6 +140,10 @@ export default class UsersPage {
     create_text_field<user_row>({
       label: 'CI',
       getValue: (row) => `${row.ci}-${row.ci_ext}`,
+    }),
+    create_text_field<user_row>({
+      label: 'Usuario',
+      getValue: (row) => row.username,
     }),
     create_text_field<user_row>({
       label: 'Correo',
@@ -306,6 +312,7 @@ export default class UsersPage {
       first_name: user.first_name,
       last_name: user.last_name,
       phone: user.phone,
+      username: user.username,
       email: user.email,
       address: user.address ?? '',
       role: user.role,

@@ -3,7 +3,12 @@ import { user_roles } from "~/auth/permissions"
 import { document_extension_values } from "~/database/enums"
 
 export const LoginSchema = z.object({
-  email: z.email().describe("Correo del usuario."),
+  identifier: z
+    .string()
+    .trim()
+    .min(1)
+    .max(120)
+    .describe("Nombre de usuario o correo del usuario."),
   password: z.string().min(1).max(200).describe("Contraseña del usuario.")
 })
 

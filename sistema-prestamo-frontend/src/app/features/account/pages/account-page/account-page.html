@@ -64,6 +64,10 @@
     <ui-tabs-item label="Usuario">
       <div class="flex flex-col gap-3 text-sm">
         <div class="flex items-center justify-between gap-3">
+          <span class="text-base-content/60">Nombre de usuario</span>
+          <span class="font-medium">{{ user()?.username }}</span>
+        </div>
+        <div class="flex items-center justify-between gap-3">
           <span class="text-base-content/60">Correo de acceso</span>
           <span class="font-medium">{{ user()?.email }}</span>
         </div>
