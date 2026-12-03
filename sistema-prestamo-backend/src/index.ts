@@ -1,7 +1,8 @@
-import { Elysia } from "elysia";
+import { Elysia } from "elysia"
+import { envs } from "./config/envs"
+import { health_routes } from "./modules/health/health.routes"
+import { plugin_error } from "./plugins/error"
 
-const app = new Elysia().get("/", () => "Hello Elysia").listen(3000);
+const app = new Elysia().use(plugin_error).use(health_routes).listen(envs.port)
 
-console.log(
-  `🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`
-);
+console.log(`API en http://${app.server?.hostname}:${app.server?.port}`)

@@ -2,14 +2,26 @@
   "name": "sistema-prestamo-backend",
   "version": "1.0.50",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "bun run --watch src/index.ts"
+    "dev": "bun run --watch src/index.ts",
+    "start": "bun run src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "bun x drizzle-kit generate",
+    "db:migrate": "bun x drizzle-kit migrate && bun run src/database/views.ts",
+    "db:views": "bun run src/database/views.ts",
+    "db:seed": "bun run src/database/seed.ts"
   },
   "dependencies": {
-    "elysia": "latest"
+    "drizzle-orm": "0.45.4",
+    "elysia": "latest",
+    "postgres": "3.4.10",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "bun-types": "latest"
+    "@faker-js/faker": "10.6.0",
+    "bun-types": "latest",
+    "drizzle-kit": "0.31.11",
+    "typescript": "6.0.3"
   },
   "module": "src/index.js"
 }

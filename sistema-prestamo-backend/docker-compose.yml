@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sistema-prestamo-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: prestamo
+      POSTGRES_PASSWORD: prestamo
+      POSTGRES_DB: prestamo
+      TZ: America/La_Paz
+    ports:
+      - "5432:5432"
+    volumes:
+      - prestamo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prestamo -d prestamo"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  prestamo_pgdata:
