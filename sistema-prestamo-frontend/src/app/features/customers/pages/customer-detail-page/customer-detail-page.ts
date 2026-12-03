@@ -18,7 +18,6 @@ import { ModalService } from '../../../../shared/services/modal.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { UiAlert } from '../../../../shared/ui/ui-alert/ui-alert';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
-import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import { UiField } from '../../../../shared/ui/ui-field/ui-field';
 import { UiIcon } from '../../../../shared/ui/ui-icon/ui-icon';
 import { UiInput } from '../../../../shared/ui/ui-input/ui-input';
@@ -79,18 +78,15 @@ const api_message = (error: unknown, fallback: string) => {
 @Component({
   selector: 'customer-detail-page',
   imports: [
-    CurrencyBsPipe,
     DateDdMmYyyyPipe,
     UiAlert,
     UiButton,
-    UiCard,
     UiField,
     UiIcon,
     UiInput,
     UiSelect,
     UiTable,
     CustomerRatingBadge,
-    ReferenceActions,
   ],
   templateUrl: './customer-detail-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -68,7 +68,6 @@ const mode_labels: Record<notification_mode, string> = {
 @Component({
   selector: 'w-notifications-page',
   imports: [
-    DateDdMmYyyyPipe,
     UiButton,
     UiCard,
     UiField,
@@ -77,8 +76,6 @@ const mode_labels: Record<notification_mode, string> = {
     UiSelect,
     UiTable,
     NotificationDetail,
-    NotificationRowActions,
-    NotificationStatusBadge,
   ],
   templateUrl: './w-notifications-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -23,7 +23,7 @@ import {
 
 @Component({
   selector: 'dashboard-page',
-  imports: [CurrencyBsPipe, DateDdMmYyyyPipe, RouterLink, UiAlert, UiCard, UiIcon, UiTable],
+  imports: [CurrencyBsPipe, RouterLink, UiAlert, UiCard, UiIcon, UiTable],
   templateUrl: './dashboard-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

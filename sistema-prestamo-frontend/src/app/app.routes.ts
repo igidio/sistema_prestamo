@@ -5,7 +5,6 @@ import { RootGuard } from './core/guards/root.guard';
 import AdminLayout from './layout/AdminLayout/AdminLayout';
 import AuthLayout from './layout/AuthLayout/AuthLayout';
 
-const placeholder = () => import('./features/placeholder/placeholder-page');
 const error_page = () => import('./features/errors/error-page');
 
 export const routes: Routes = [

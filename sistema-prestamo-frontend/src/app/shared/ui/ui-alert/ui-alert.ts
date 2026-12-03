@@ -1,7 +1,7 @@
 import { Component, input } from '@angular/core';
 import type { IconValue } from '../ui-icon/icons';
 import { UiIcon } from '../ui-icon/ui-icon';
-import type { MessageColors, UiColors } from '../ui-types';
+import type { MessageColors } from '../ui-types';
 import { ui_alert_variants, ui_alert_types, type UiAlertTypes } from './ui-alert-properties';
 
 @Component({

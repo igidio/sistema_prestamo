@@ -48,19 +48,7 @@ const status_options = [
 
 @Component({
   selector: 'collaterals-page',
-  imports: [
-    CurrencyBsPipe,
-    UiButton,
-    UiCard,
-    UiField,
-    UiInput,
-    UiPagination,
-    UiSelect,
-    UiTable,
-    CollateralDetail,
-    CollateralRowActions,
-    CollateralStatusBadge,
-  ],
+  imports: [UiButton, UiCard, UiField, UiInput, UiPagination, UiSelect, UiTable, CollateralDetail],
   templateUrl: './collaterals-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

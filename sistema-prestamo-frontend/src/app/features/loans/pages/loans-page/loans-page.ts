@@ -40,19 +40,7 @@ const status_options = [
 
 @Component({
   selector: 'loans-page',
-  imports: [
-    CurrencyBsPipe,
-    DateDdMmYyyyPipe,
-    UiButton,
-    UiCard,
-    UiField,
-    UiInput,
-    UiPagination,
-    UiSelect,
-    UiTable,
-    LoanStatusBadge,
-    LoanRowActions,
-  ],
+  imports: [UiButton, UiCard, UiField, UiInput, UiPagination, UiSelect, UiTable],
   templateUrl: './loans-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

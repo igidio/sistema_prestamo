@@ -61,18 +61,7 @@ const method_labels: Record<payment_method, string> = {
 
 @Component({
   selector: 'payments-page',
-  imports: [
-    CurrencyBsPipe,
-    DateDdMmYyyyPipe,
-    UiButton,
-    UiCard,
-    UiField,
-    UiInput,
-    UiPagination,
-    UiSelect,
-    UiTable,
-    PaymentRowActions,
-  ],
+  imports: [UiButton, UiCard, UiField, UiInput, UiPagination, UiSelect, UiTable],
   templateUrl: './payments-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

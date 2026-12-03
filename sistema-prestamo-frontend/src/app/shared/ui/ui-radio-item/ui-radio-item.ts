@@ -1,5 +1,5 @@
 import { Component, inject, input } from '@angular/core';
-import { RADIO_GROUP, type RadioGroupAccessor } from '../ui-radio/radio-context';
+import { RADIO_GROUP } from '../ui-radio/radio-context';
 
 @Component({
     selector: 'ui-radio-item',

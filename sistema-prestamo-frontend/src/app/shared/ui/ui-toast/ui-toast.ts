@@ -1,15 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { ToastService } from '../../services/toast.service';
-import { UiIcon } from '../ui-icon/ui-icon';
-import type { IconValue } from '../ui-icon/icons';
 import type { UiToastItem } from './ui-toast-properties';
-
-const type_icon_map: Record<string, IconValue> = {
-  info: 'info',
-  success: 'success',
-  warning: 'warning',
-  error: 'danger',
-};
 
 @Component({
   selector: 'ui-toast',

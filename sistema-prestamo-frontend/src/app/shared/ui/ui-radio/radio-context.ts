@@ -1,5 +1,4 @@
 import { InjectionToken } from '@angular/core';
-import type { RadioSize } from './ui-radio-properties';
 
 export interface RadioGroupAccessor {
   get_name(): string;

@@ -59,7 +59,6 @@ export default class PaymentDetailPage implements OnInit {
   private router = inject(Router);
   private modal = inject(ModalService);
   private toast = inject(ToastService);
-  private date_pipe = new DateDdMmYyyyPipe();
   private currency_pipe = new CurrencyBsPipe();
 
   protected readonly payment = signal<payment_detail | null>(null);

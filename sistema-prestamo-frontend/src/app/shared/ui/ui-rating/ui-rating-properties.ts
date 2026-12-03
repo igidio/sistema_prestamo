@@ -1,5 +1,3 @@
-import type { UiColors } from '../ui-types';
-
 export type RatingSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 interface RatingSizeInterface {

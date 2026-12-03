@@ -42,17 +42,7 @@ const status_options = [
 
 @Component({
   selector: 'reports-page',
-  imports: [
-    CurrencyBsPipe,
-    DateDdMmYyyyPipe,
-    UiAlert,
-    UiButton,
-    UiCard,
-    UiField,
-    UiInput,
-    UiSelect,
-    UiTable,
-  ],
+  imports: [UiAlert, UiButton, UiCard, UiField, UiInput, UiSelect, UiTable],
   templateUrl: './reports-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

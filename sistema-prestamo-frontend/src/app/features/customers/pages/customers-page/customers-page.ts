@@ -56,18 +56,7 @@ const api_message = (error: unknown, fallback: string) => {
 
 @Component({
   selector: 'customers-page',
-  imports: [
-    UiAlert,
-    UiButton,
-    UiCard,
-    UiField,
-    UiInput,
-    UiPagination,
-    UiSelect,
-    UiTable,
-    CustomerRatingBadge,
-    CustomerRowActions,
-  ],
+  imports: [UiAlert, UiButton, UiCard, UiField, UiInput, UiPagination, UiSelect, UiTable],
   templateUrl: './customers-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
