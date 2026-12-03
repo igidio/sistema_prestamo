@@ -1,21 +1,21 @@
-import { envs } from "~/config/envs"
-import type { whatsapp_sender } from "./types"
-import { build_wa_me_link, to_digits } from "./wa_me"
+import { envs } from "~/config/envs";
+import type { whatsapp_sender } from "./types";
+import { build_wa_me_link, to_digits } from "./wa_me";
 
 type cloud_api_response = {
-  messages?: { id?: string }[]
-  error?: { message?: string }
-}
+  messages?: { id?: string }[];
+  error?: { message?: string };
+};
 
 export const cloud_api_sender: whatsapp_sender = {
   channel: "cloud_api",
   build_link: build_wa_me_link,
   send: async ({ phone, body }) => {
-    const token = envs.whatsapp_token
-    const phone_id = envs.whatsapp_phone_id
+    const token = envs.whatsapp_access_token;
+    const phone_id = envs.whatsapp_phone_id;
 
     if (!token || !phone_id) {
-      throw new Error("WhatsApp Cloud API no tiene credenciales configuradas.")
+      throw new Error("WhatsApp Cloud API no tiene credenciales configuradas.");
     }
 
     const response = await fetch(
@@ -24,28 +24,30 @@ export const cloud_api_sender: whatsapp_sender = {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
-          "Content-Type": "application/json"
+          "Content-Type": "application/json",
         },
+        signal: AbortSignal.timeout(8000),
         body: JSON.stringify({
           messaging_product: "whatsapp",
           to: to_digits(phone),
           type: "text",
-          text: { body }
-        })
-      }
-    )
+          text: { body },
+        }),
+      },
+    );
 
-    const data = (await response.json()) as cloud_api_response
+    const data = (await response.json()) as cloud_api_response;
 
     if (!response.ok) {
       throw new Error(
-        data.error?.message ?? `WhatsApp Cloud API respondió ${response.status}.`
-      )
+        data.error?.message ??
+          `WhatsApp Cloud API respondió ${response.status}.`,
+      );
     }
 
     return {
       channel: "cloud_api",
-      provider_id: data.messages?.[0]?.id
-    }
-  }
-}
+      provider_id: data.messages?.[0]?.id,
+    };
+  },
+};

@@ -55,6 +55,12 @@ export const error_messages = {
     "La cancelación total debe cubrir el saldo completo.",
   waiver_exceeds_late_fee: "La condonación supera la mora pendiente.",
   payment_not_found: "El cobro no existe.",
+  notification_not_found: "La notificación no existe.",
+  notification_not_pending:
+    "Solo se puede cancelar una notificación pendiente.",
+  notification_no_phone: "El cliente no tiene un teléfono registrado.",
+  notification_manual_invalid:
+    "El evento manual no tiene los datos necesarios.",
   last_admin: "No se puede dejar el sistema sin un administrador activo.",
   self_role: "No puedes cambiar tu propio rol.",
   self_deactivate: "No puedes desactivar tu propia cuenta.",

@@ -10,6 +10,7 @@ import payment_seeder from "./payment.seeder";
 import profile_seeder from "./profile.seeder";
 import reference_seeder from "./reference.seeder";
 import serial_seeder from "./serial.seeder";
+import whatsapp_notification_seeder from "./whatsapp_notification.seeder";
 
 export const dev_seeders: Seeder[] = [
   profile_seeder,
@@ -20,6 +21,7 @@ export const dev_seeders: Seeder[] = [
   installment_seeder,
   payment_seeder,
   payment_allocation_seeder,
+  whatsapp_notification_seeder,
   collateral_seeder,
   serial_seeder,
   collateral_photo_seeder,

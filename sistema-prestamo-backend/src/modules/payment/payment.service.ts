@@ -1,7 +1,8 @@
 import { ServerError } from "~/classes/server_error";
 import { error_messages } from "~/data/error_messages";
 import db from "~/database";
-import type { session_user } from "../auth/auth.repository";
+import type { session_user } from "../auth/auth.repository"
+import { whatsapp_notification_service } from "../notification/whatsapp_notification.service";
 import type {
   PaymentCreate,
   PaymentListQuery,
@@ -178,7 +179,13 @@ export const payment_service = {
       return payment;
     });
 
-    return await get_payment(created.id);
+    const payment = await get_payment(created.id)
+
+    await whatsapp_notification_service
+      .payment_registered(payment.id, actor)
+      .catch(() => undefined)
+
+    return payment
   },
 
   renew: async (loan_id: number, actor: session_user) => {

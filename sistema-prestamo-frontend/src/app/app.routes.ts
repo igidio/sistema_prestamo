@@ -113,9 +113,9 @@ export const routes: Routes = [
       },
       {
         path: 'w-notifications',
-        title: 'WhatsApp',
-        data: { title: 'Notificaciones WhatsApp' },
-        loadComponent: placeholder,
+        title: 'Notificaciones WhatsApp',
+        loadComponent: () =>
+          import('./features/w-notifications/pages/w-notifications-page/w-notifications-page'),
       },
       {
         path: 'reports',

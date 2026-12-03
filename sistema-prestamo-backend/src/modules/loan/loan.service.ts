@@ -10,6 +10,7 @@ import type {
   LoanUpdate,
 } from "./loan.dto";
 import { loan_repository } from "./loan.repository";
+import { whatsapp_notification_service } from "../notification/whatsapp_notification.service";
 import { payment_service } from "../payment/payment.service";
 
 const round2 = (value: number) =>
@@ -326,7 +327,13 @@ export const loan_service = {
       return loan;
     });
 
-    return await get_loan(created.id);
+    const loan = await get_loan(created.id)
+
+    await whatsapp_notification_service
+      .loan_granted(loan.id, actor)
+      .catch(() => undefined)
+
+    return loan
   },
 
   update: async (id: number, data: LoanUpdate) => {

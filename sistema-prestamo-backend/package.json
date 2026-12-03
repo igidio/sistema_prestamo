@@ -10,7 +10,9 @@
     "db:migrate": "bun x drizzle-kit migrate && bun run src/database/views.ts",
     "db:views": "bun run src/database/views.ts",
     "db:seed": "bun run src/database/seed.ts",
-    "collateral:evaluate": "bun run src/scripts/collateral_evaluate.ts"
+    "collateral:evaluate": "bun run src/scripts/collateral_evaluate.ts",
+    "notifications:schedule": "bun run src/scripts/notifications_schedule.ts",
+    "whatsapp:test": "bun run src/scripts/whatsapp_probe.ts"
   },
   "dependencies": {
     "@elysiajs/bearer": "^1.4.4",
