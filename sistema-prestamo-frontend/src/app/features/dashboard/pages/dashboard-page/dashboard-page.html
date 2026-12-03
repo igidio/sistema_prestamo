@@ -2,54 +2,79 @@
   <div class="flex flex-col gap-1">
     <h1 class="text-2xl font-bold tracking-tight">Panel</h1>
     <p class="text-sm text-base-content/60">
-      Bienvenido, {{ full_name() }}. Los indicadores reales llegan en la fase 10.
+      Bienvenido, {{ full_name() }}. Resumen de la cartera.
     </p>
   </div>
 
-  <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-    <ui-card title="Capital prestado">
-      <div class="flex items-center justify-between">
-        <p class="text-2xl font-semibold">—</p>
-        <ui-icon icon="money" class="text-2xl text-primary" />
-      </div>
-      <p class="mt-2 text-xs text-base-content/60">Suma de préstamos vigentes.</p>
-    </ui-card>
+  @if (error(); as message) {
+    <ui-alert variant="error" [label]="message" />
+  }
 
-    <ui-card title="Intereses cobrados">
-      <div class="flex items-center justify-between">
-        <p class="text-2xl font-semibold">—</p>
-        <ui-icon icon="percent" class="text-2xl text-primary" />
-      </div>
-      <p class="mt-2 text-xs text-base-content/60">Aplicado a interés en cobros.</p>
-    </ui-card>
+  @if (dashboard(); as d) {
+    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <a routerLink="/loans" [queryParams]="{ status: 'active' }" class="block">
+        <ui-card title="Capital prestado">
+          <div class="flex items-center justify-between">
+            <p class="text-2xl font-semibold">{{ d.capital_prestado | currency_bs }}</p>
+            <ui-icon icon="money" class="text-2xl text-primary" />
+          </div>
+          <p class="mt-2 text-xs text-base-content/60">Préstamos vigentes.</p>
+        </ui-card>
+      </a>
 
-    <ui-card title="Préstamos en mora">
-      <div class="flex items-center justify-between">
-        <p class="text-2xl font-semibold">—</p>
-        <ui-icon icon="clock" class="text-2xl text-warning" />
-      </div>
-      <p class="mt-2 text-xs text-base-content/60">Con saldo vencido.</p>
-    </ui-card>
+      <a routerLink="/reports" [queryParams]="{ view: 'collections-by-range' }" class="block">
+        <ui-card title="Intereses cobrados">
+          <div class="flex items-center justify-between">
+            <p class="text-2xl font-semibold">{{ d.intereses_cobrados | currency_bs }}</p>
+            <ui-icon icon="percent" class="text-2xl text-primary" />
+          </div>
+          <p class="mt-2 text-xs text-base-content/60">Interés aplicado en cobros.</p>
+        </ui-card>
+      </a>
 
-    <ui-card title="Garantías en custodia">
-      <div class="flex items-center justify-between">
-        <p class="text-2xl font-semibold">—</p>
-        <ui-icon icon="safe" class="text-2xl text-primary" />
-      </div>
-      <p class="mt-2 text-xs text-base-content/60">Bienes en bóveda.</p>
-    </ui-card>
-  </div>
+      <a routerLink="/reports" [queryParams]="{ view: 'overdue-portfolio' }" class="block">
+        <ui-card title="Préstamos en mora">
+          <div class="flex items-center justify-between">
+            <p class="text-2xl font-semibold">{{ d.prestamos_en_mora }}</p>
+            <ui-icon icon="clock" class="text-2xl text-warning" />
+          </div>
+          <p class="mt-2 text-xs text-base-content/60">Con saldo vencido.</p>
+        </ui-card>
+      </a>
 
-  <ui-card title="Formato del proyecto">
-    <div class="flex flex-col gap-2 text-sm">
-      <p>
-        Moneda:
-        <span class="font-mono">{{ 1234.5 | currency_bs }}</span>
-      </p>
-      <p>
-        Fecha:
-        <span class="font-mono">{{ '2026-12-03' | date_dd_mm_yyyy }}</span>
-      </p>
+      <a routerLink="/collaterals" [queryParams]="{ custody_status: 'in_custody' }" class="block">
+        <ui-card title="Garantías en custodia">
+          <div class="flex items-center justify-between">
+            <p class="text-2xl font-semibold">{{ d.garantias_en_custodia }}</p>
+            <ui-icon icon="safe" class="text-2xl text-primary" />
+          </div>
+          <p class="mt-2 text-xs text-base-content/60">Bienes en bóveda.</p>
+        </ui-card>
+      </a>
+
+      <a routerLink="/reports" [queryParams]="{ view: 'overdue-portfolio' }" class="block">
+        <ui-card title="Mora acumulada">
+          <div class="flex items-center justify-between">
+            <p class="text-2xl font-semibold">{{ d.mora_acumulada | currency_bs }}</p>
+            <ui-icon icon="warning" class="text-2xl text-warning" />
+          </div>
+          <p class="mt-2 text-xs text-base-content/60">Mora calculada pendiente.</p>
+        </ui-card>
+      </a>
+
+      <a routerLink="/reports" [queryParams]="{ view: 'collections-by-range' }" class="block">
+        <ui-card title="Cobros del mes">
+          <div class="flex items-center justify-between">
+            <p class="text-2xl font-semibold">{{ d.cobros_del_mes | currency_bs }}</p>
+            <ui-icon icon="payments" class="text-2xl text-primary" />
+          </div>
+          <p class="mt-2 text-xs text-base-content/60">Cobros del mes en curso.</p>
+        </ui-card>
+      </a>
     </div>
-  </ui-card>
+
+    <ui-card title="Préstamos vencidos recientes">
+      <ui-table [fields]="fields" [content]="content()" [zebra]="true" />
+    </ui-card>
+  }
 </div>

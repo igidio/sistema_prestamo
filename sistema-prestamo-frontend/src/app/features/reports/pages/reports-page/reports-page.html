@@ -1,0 +1,57 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight">Reportes</h1>
+    <p class="text-sm text-base-content/60">Cartera en mora, cobros y garantías en custodia.</p>
+  </div>
+
+  <div class="flex flex-wrap gap-2">
+    @for (option of views; track option.value) {
+      <ui-button
+        [variant]="view() === option.value ? 'primary' : 'ghost'"
+        [label]="option.label"
+        (click)="select_view(option.value)"
+      />
+    }
+  </div>
+
+  @if (error(); as message) {
+    <ui-alert variant="error" [label]="message" />
+  }
+
+  <ui-card title="Filtros">
+    <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-5" (submit)="apply_filters($event)">
+      <ui-field labelfield="Desde" idfield="report_from" [field]="filters_form.from">
+        <ui-input type="date" [field]="filters_form.from" />
+      </ui-field>
+
+      <ui-field labelfield="Hasta" idfield="report_to" [field]="filters_form.to">
+        <ui-input type="date" [field]="filters_form.to" />
+      </ui-field>
+
+      @if (view() === 'collateral-custody') {
+        <ui-field labelfield="Estado" idfield="report_status" [field]="filters_form.status">
+          <ui-select [options]="status_options" [field]="filters_form.status" />
+        </ui-field>
+      }
+
+      <div class="flex items-end gap-2">
+        <ui-button variant="primary" type="submit" icon="search" label="Aplicar" />
+        <ui-button variant="ghost" label="Limpiar" (click)="clear_filters()" />
+      </div>
+
+      <div class="flex items-end">
+        <ui-button
+          variant="success"
+          icon="chevron_down"
+          label="Exportar CSV"
+          [disabled]="is_loading()"
+          (click)="download()"
+        />
+      </div>
+    </form>
+  </ui-card>
+
+  <ui-card title="Resultado">
+    <ui-table [fields]="fields()" [content]="content()" [zebra]="true" />
+  </ui-card>
+</div>

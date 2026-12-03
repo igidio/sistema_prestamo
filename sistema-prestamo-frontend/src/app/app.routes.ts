@@ -120,8 +120,7 @@ export const routes: Routes = [
       {
         path: 'reports',
         title: 'Reportes',
-        data: { title: 'Reportes' },
-        loadComponent: placeholder,
+        loadComponent: () => import('./features/reports/pages/reports-page/reports-page'),
       },
       {
         path: 'users',

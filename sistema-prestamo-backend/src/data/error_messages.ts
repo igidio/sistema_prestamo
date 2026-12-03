@@ -61,6 +61,7 @@ export const error_messages = {
   notification_no_phone: "El cliente no tiene un teléfono registrado.",
   notification_manual_invalid:
     "El evento manual no tiene los datos necesarios.",
+  invalid_date_range: "La fecha inicial no puede ser posterior a la final.",
   last_admin: "No se puede dejar el sistema sin un administrador activo.",
   self_role: "No puedes cambiar tu propio rol.",
   self_deactivate: "No puedes desactivar tu propia cuenta.",
