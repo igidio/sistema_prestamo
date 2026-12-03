@@ -1,0 +1,54 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-2xl font-bold tracking-tight">Préstamos</h1>
+      <p class="text-sm text-base-content/60">Capital, plan de pagos, saldo y garantías.</p>
+    </div>
+
+    @if (can_create()) {
+      <ui-button variant="primary" icon="plus" label="Nuevo préstamo" (click)="go_new()" />
+    }
+  </div>
+
+  <ui-card title="Filtros">
+    <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-6" (submit)="submit_filters($event)">
+      <ui-field labelfield="Buscar" idfield="loan_q" [field]="filters_form.q">
+        <ui-input placeholder="Cliente o CI" [field]="filters_form.q" />
+      </ui-field>
+
+      <ui-field labelfield="Estado" idfield="loan_status" [field]="filters_form.status">
+        <ui-select [options]="status_options" [field]="filters_form.status" />
+      </ui-field>
+
+      <ui-field labelfield="Cliente" idfield="loan_customer" [field]="filters_form.customer_id">
+        <ui-select [options]="customer_options()" [field]="filters_form.customer_id" />
+      </ui-field>
+
+      <ui-field labelfield="Desde" idfield="loan_from" [field]="filters_form.from">
+        <ui-input type="date" [field]="filters_form.from" />
+      </ui-field>
+
+      <ui-field labelfield="Hasta" idfield="loan_to" [field]="filters_form.to">
+        <ui-input type="date" [field]="filters_form.to" />
+      </ui-field>
+
+      <div class="flex items-end gap-2">
+        <ui-button variant="primary" type="submit" icon="search" label="Buscar" />
+        <ui-button variant="ghost" label="Limpiar" (click)="clear_filters()" />
+      </div>
+    </form>
+  </ui-card>
+
+  <ui-card title="Listado">
+    <ui-table [fields]="fields" [content]="table_content()" [zebra]="true" />
+
+    <div class="mt-3 flex justify-end">
+      <ui-pagination
+        [total_items]="count()"
+        [items_per_page]="limit"
+        [page]="page()"
+        (pageChange)="on_page($event)"
+      />
+    </div>
+  </ui-card>
+</div>

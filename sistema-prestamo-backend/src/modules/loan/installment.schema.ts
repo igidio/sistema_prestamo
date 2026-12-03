@@ -2,9 +2,12 @@ import {
   bigint,
   date,
   index,
+  integer,
   numeric,
   pgTable,
+  pgView,
   smallint,
+  text,
   timestamp,
   uniqueIndex
 } from "drizzle-orm/pg-core"
@@ -36,3 +39,19 @@ export const installment_schema = pgTable(
 
 export type installment_select = typeof installment_schema.$inferSelect
 export type installment_insert = typeof installment_schema.$inferInsert
+
+export const v_installment_status = pgView("v_installment_status", {
+  installment_id: bigint("installment_id", { mode: "number" }),
+  loan_id: bigint("loan_id", { mode: "number" }),
+  number: smallint("number"),
+  due_date: date("due_date", { mode: "string" }),
+  capital_due: numeric("capital_due"),
+  interest_due: numeric("interest_due"),
+  capital_paid: numeric("capital_paid"),
+  interest_paid: numeric("interest_paid"),
+  capital_outstanding: numeric("capital_outstanding"),
+  interest_outstanding: numeric("interest_outstanding"),
+  days_overdue: integer("days_overdue"),
+  late_fee: numeric("late_fee"),
+  status: text("status")
+}).existing()

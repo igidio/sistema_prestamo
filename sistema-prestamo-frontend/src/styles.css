@@ -7,3 +7,22 @@
     light --default,
     dark --prefersdark;
 }
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .contract-print,
+  .contract-print * {
+    visibility: visible;
+  }
+
+  .contract-print {
+    position: absolute;
+    inset: 0;
+    padding: 24px;
+    background: #ffffff;
+    color: #000000;
+  }
+}

@@ -64,8 +64,18 @@ export const routes: Routes = [
       {
         path: 'loans',
         title: 'Préstamos',
-        data: { title: 'Préstamos' },
-        loadComponent: placeholder,
+        loadComponent: () => import('./features/loans/pages/loans-page/loans-page'),
+      },
+      {
+        path: 'loans/new',
+        title: 'Nuevo préstamo',
+        canMatch: [RoleGuard(['admin', 'advisor'])],
+        loadComponent: () => import('./features/loans/pages/loan-new-page/loan-new-page'),
+      },
+      {
+        path: 'loans/:id',
+        title: 'Detalle del préstamo',
+        loadComponent: () => import('./features/loans/pages/loan-detail-page/loan-detail-page'),
       },
       {
         path: 'customers',

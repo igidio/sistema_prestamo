@@ -1,0 +1,188 @@
+<div class="flex flex-col gap-4">
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight">Nuevo préstamo</h1>
+    <p class="text-sm text-base-content/60">
+      El plan se genera al guardar y queda congelado con la tasa del tramo.
+    </p>
+  </div>
+
+  @if (selected_customer()?.has_overdue_loan) {
+    <ui-alert
+      variant="warning"
+      label="El cliente tiene un préstamo vencido. Solo un administrador puede otorgar uno nuevo."
+    />
+  }
+
+  @if (validation_message(); as message) {
+    <ui-alert variant="warning" [label]="message" />
+  }
+
+  @if (form_error(); as message) {
+    <ui-alert variant="error" [label]="message" />
+  }
+
+  <form class="grid gap-4 xl:grid-cols-[1fr_320px]" (submit)="on_submit($event)">
+    <div class="flex flex-col gap-4">
+      <ui-card title="Datos del préstamo">
+        <div class="grid gap-3 md:grid-cols-2">
+          <ui-field
+            labelfield="Cliente"
+            idfield="loan_customer_id"
+            [field]="form.customer_id"
+            required
+          >
+            <ui-select [options]="customer_options()" [field]="form.customer_id" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Tipo de garantía"
+            idfield="loan_type_id"
+            [field]="form.guarantee_type_id"
+            required
+          >
+            <ui-select [options]="type_options()" [field]="form.guarantee_type_id" />
+          </ui-field>
+
+          <ui-field labelfield="Monto en Bs." idfield="loan_amount" [field]="form.amount" required>
+            <ui-input [field]="form.amount" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Plazo en meses"
+            idfield="loan_term"
+            [field]="form.term_months"
+            required
+          >
+            <ui-input [field]="form.term_months" />
+          </ui-field>
+
+          <ui-field labelfield="Modalidad" idfield="loan_modality" [field]="form.payment_modality">
+            <ui-select [options]="modality_options" [field]="form.payment_modality" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Fecha de entrega"
+            idfield="loan_start_date"
+            [field]="form.start_date"
+            required
+          >
+            <ui-input type="date" [field]="form.start_date" />
+          </ui-field>
+        </div>
+
+        <ui-field labelfield="Notas" idfield="loan_notes" [field]="form.notes">
+          <ui-input [field]="form.notes" />
+        </ui-field>
+      </ui-card>
+
+      <ui-card title="Garantía">
+        <div class="grid gap-3 md:grid-cols-2">
+          <ui-field
+            labelfield="Descripción"
+            idfield="collateral_description"
+            [field]="form.description"
+            required
+          >
+            <ui-input placeholder="iPhone 13 azul con funda" [field]="form.description" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Avalúo en Bs."
+            idfield="collateral_appraised"
+            [field]="form.appraised_value"
+            required
+          >
+            <ui-input [field]="form.appraised_value" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Ubicación"
+            idfield="collateral_location"
+            [field]="form.location"
+            required
+          >
+            <ui-input [field]="form.location" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Fecha de recepción"
+            idfield="collateral_received"
+            [field]="form.received_at"
+          >
+            <ui-input type="date" [field]="form.received_at" />
+          </ui-field>
+
+          <ui-field labelfield="Marca" idfield="collateral_brand" [field]="form.brand">
+            <ui-input [field]="form.brand" />
+          </ui-field>
+
+          <ui-field labelfield="Modelo" idfield="collateral_model" [field]="form.model">
+            <ui-input [field]="form.model" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Tipo de serie"
+            idfield="collateral_serial_kind"
+            [field]="form.serial_kind"
+          >
+            <ui-select [options]="serial_kind_options" [field]="form.serial_kind" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Serie / placa / IMEI"
+            idfield="collateral_serial_value"
+            [field]="form.serial_value"
+          >
+            <ui-input [field]="form.serial_value" />
+          </ui-field>
+        </div>
+
+        <ui-field
+          labelfield="Ruta de foto (opcional)"
+          idfield="collateral_photo"
+          [field]="form.photo_path"
+        >
+          <ui-input placeholder="collateral/1/front.jpg" [field]="form.photo_path" />
+        </ui-field>
+      </ui-card>
+    </div>
+
+    <div class="flex flex-col gap-4">
+      <ui-card title="Resumen">
+        <div class="flex flex-col gap-3 text-sm">
+          <div class="flex justify-between gap-3">
+            <span class="text-base-content/60">Avalúo</span>
+            <span class="font-medium">{{ appraised() | currency_bs }}</span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-base-content/60">Máximo prestable</span>
+            <span class="font-medium">{{ allowed_amount() | currency_bs }}</span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-base-content/60">Tasa del tramo</span>
+            <span class="font-medium"> {{ selected_rate()?.monthly_rate ?? '—' }} % </span>
+          </div>
+          <div class="flex justify-between gap-3">
+            <span class="text-base-content/60">Interés total</span>
+            <span class="font-medium">{{ total_interest() | currency_bs }}</span>
+          </div>
+          <div class="flex justify-between gap-3 border-t border-base-300 pt-3">
+            <span class="text-base-content/60">Cuota estimada</span>
+            <span class="text-lg font-semibold">
+              {{ installment_amount() | currency_bs }}
+            </span>
+          </div>
+        </div>
+      </ui-card>
+
+      <ui-button
+        variant="primary"
+        type="submit"
+        block
+        [disabled]="!can_submit()"
+        [spin]="is_loading()"
+        label="Registrar préstamo"
+      />
+    </div>
+  </form>
+</div>

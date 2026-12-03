@@ -4,6 +4,7 @@ import { auth_routes } from "./modules/auth/auth.routes"
 import { customer_routes } from "./modules/customer/customer.routes"
 import { guarantee_type_routes } from "./modules/guarantee_type/guarantee_type.routes"
 import { health_routes } from "./modules/health/health.routes"
+import { loan_routes } from "./modules/loan/loan.routes"
 import { account_routes } from "./modules/user/account.routes"
 import { user_routes } from "./modules/user/user.routes"
 import { plugin_error } from "./plugins/error"
@@ -16,6 +17,7 @@ const app = new Elysia()
   .use(account_routes)
   .use(guarantee_type_routes)
   .use(customer_routes)
+  .use(loan_routes)
   .listen(envs.port)
 
 console.log(`API en http://${app.server?.hostname}:${app.server?.port}`)

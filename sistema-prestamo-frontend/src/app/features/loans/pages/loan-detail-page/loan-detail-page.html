@@ -1,0 +1,297 @@
+@if (loan(); as l) {
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+      <div class="flex flex-col gap-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="text-2xl font-bold tracking-tight">Préstamo #{{ code(l.id) }}</h1>
+          <loan-status-badge [status]="l.status" [overdue]="l.is_overdue" />
+          @if (l.deactivated_at) {
+            <ui-alert variant="warning" label="Préstamo deshabilitado." />
+          }
+        </div>
+        <p class="text-sm text-base-content/60">
+          {{ l.customer_name }} · CI {{ l.customer_ci }} ·
+          {{ l.guarantee_type_name }}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <ui-button variant="ghost" icon="eye" label="Contrato" (click)="open_contract()" />
+        @if (can_edit()) {
+          <ui-button variant="ghost" icon="edit" label="Editar" (click)="open_edit()" />
+        }
+        @if (can_admin()) {
+          <ui-button variant="ghost" icon="power" label="Estado" (click)="open_deactivate()" />
+          <ui-button variant="error" icon="trash" label="Anular" (click)="open_delete()" />
+        }
+      </div>
+    </div>
+
+    @if (l.is_overdue) {
+      <ui-alert
+        variant="error"
+        [label]="'Préstamo vencido con ' + l.days_overdue + ' días de atraso.'"
+      />
+    }
+
+    <div class="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Capital</span>
+        <p class="text-xl font-semibold">{{ l.amount | currency_bs }}</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Saldo</span>
+        <p class="text-xl font-semibold">{{ l.balance | currency_bs }}</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Tasa mensual</span>
+        <p class="text-xl font-semibold">{{ l.monthly_rate }} %</p>
+      </div>
+      <div class="rounded-box bg-base-200 p-3">
+        <span class="text-xs text-base-content/60">Plazo</span>
+        <p class="text-xl font-semibold">{{ l.term_months }} meses</p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      @for (tab of tabs; track tab.value) {
+        <ui-button
+          [variant]="active_tab() === tab.value ? 'primary' : 'ghost'"
+          [label]="tab.label"
+          (click)="select_tab(tab.value)"
+        />
+      }
+    </div>
+
+    @if (active_tab() === 'summary') {
+      <ui-card title="Resumen">
+        <div class="grid gap-3 text-sm md:grid-cols-2">
+          <div>
+            <span class="text-base-content/60">Cliente</span>
+            <p class="font-medium">{{ l.customer_name }} · {{ l.customer_ci }}</p>
+          </div>
+          <div>
+            <span class="text-base-content/60">Modalidad</span>
+            <p class="font-medium">{{ l.payment_modality }}</p>
+          </div>
+          <div>
+            <span class="text-base-content/60">Inicio</span>
+            <p class="font-medium">{{ l.start_date | date_dd_mm_yyyy }}</p>
+          </div>
+          <div>
+            <span class="text-base-content/60">Vence</span>
+            <p class="font-medium">{{ l.due_date | date_dd_mm_yyyy }}</p>
+          </div>
+          <div>
+            <span class="text-base-content/60">Mora diaria</span>
+            <p class="font-medium">{{ l.late_daily_rate }} %</p>
+          </div>
+          <div>
+            <span class="text-base-content/60">Atraso</span>
+            <p class="font-medium">{{ l.days_overdue }} días</p>
+          </div>
+          <div class="md:col-span-2">
+            <span class="text-base-content/60">Notas</span>
+            <p class="font-medium">{{ l.notes || '—' }}</p>
+          </div>
+        </div>
+      </ui-card>
+    }
+
+    @if (active_tab() === 'plan') {
+      <ui-card title="Plan de pagos">
+        @if (l.installments.length === 0) {
+          <ui-alert variant="info" label="Sin cuotas registradas." />
+        } @else {
+          <ui-table [fields]="plan_fields" [content]="plan_content()" [zebra]="true" />
+        }
+      </ui-card>
+    }
+
+    @if (active_tab() === 'payments') {
+      <ui-card title="Pagos">
+        @if (l.payments.length === 0) {
+          <ui-alert variant="info" label="Sin pagos registrados." />
+        } @else {
+          <ui-table [fields]="payment_fields" [content]="payment_content()" />
+        }
+      </ui-card>
+    }
+
+    @if (active_tab() === 'collateral') {
+      <ui-card title="Garantías">
+        @if (l.collaterals.length === 0) {
+          <ui-alert variant="info" label="Sin garantías registradas." />
+        } @else {
+          <ui-table [fields]="collateral_fields" [content]="collateral_content()" />
+        }
+      </ui-card>
+    }
+
+    @if (active_tab() === 'history') {
+      <ui-card title="Historial de estados">
+        @if (l.history.length === 0) {
+          <ui-alert variant="info" label="Sin cambios registrados." />
+        } @else {
+          <ui-table [fields]="history_fields" [content]="history_content()" />
+        }
+      </ui-card>
+    }
+  </div>
+
+  <ng-template #contract_drawer>
+    <div class="flex flex-col gap-4 p-4">
+      <div class="flex justify-end gap-2 print:hidden">
+        <ui-button variant="primary" icon="eye" label="Imprimir" (click)="print()" />
+        <ui-button variant="ghost" label="Cerrar" (click)="close_drawer()" />
+      </div>
+
+      @if (contract(); as c) {
+        <div class="contract-print flex flex-col gap-4 text-sm">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h1 class="text-xl font-bold">Contrato de préstamo</h1>
+              <p class="text-base-content/60">Código {{ c.code }}</p>
+            </div>
+            <p class="text-base-content/60">
+              {{ c.start_date | date_dd_mm_yyyy }}
+            </p>
+          </div>
+
+          <div class="grid gap-2 md:grid-cols-2">
+            <p><b>Cliente:</b> {{ c.customer_name }}</p>
+            <p><b>CI:</b> {{ c.customer_ci }}</p>
+            <p><b>Garantía:</b> {{ c.guarantee_type_name }}</p>
+            <p><b>Modalidad:</b> {{ c.payment_modality }}</p>
+            <p><b>Capital:</b> {{ c.amount | currency_bs }}</p>
+            <p><b>Tasa mensual:</b> {{ c.monthly_rate }} %</p>
+            <p><b>Plazo:</b> {{ c.term_months }} meses</p>
+            <p><b>Vence:</b> {{ c.due_date | date_dd_mm_yyyy }}</p>
+          </div>
+
+          <div class="rounded-box border border-base-300 p-3">
+            <p class="font-semibold">Plan resumido</p>
+            <p>
+              {{ c.installments.length }} cuota(s). Primera:
+              {{ c.installments[0]?.due_date | date_dd_mm_yyyy }}. Última:
+              {{ c.due_date | date_dd_mm_yyyy }}.
+            </p>
+          </div>
+
+          <div>
+            <p class="font-semibold">Garantías</p>
+            <ul class="list-disc pl-5">
+              @for (collateral of c.collaterals; track collateral.id) {
+                <li>
+                  {{ collateral.description }} — avalúo
+                  {{ collateral.appraised_value | currency_bs }} — ubicación
+                  {{ collateral.location }}
+                </li>
+              }
+            </ul>
+          </div>
+
+          <div class="mt-10 grid gap-8 md:grid-cols-2">
+            <div class="border-t border-base-content/40 pt-2 text-center">Firma del cliente</div>
+            <div class="border-t border-base-content/40 pt-2 text-center">
+              Firma del prestamista
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #edit_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Editar préstamo</h2>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_edit($event)">
+        <ui-field labelfield="Fecha límite" idfield="loan_due_date" [field]="edit_form.due_date">
+          <ui-input type="date" [field]="edit_form.due_date" />
+        </ui-field>
+
+        <ui-field labelfield="Notas" idfield="loan_edit_notes" [field]="edit_form.notes">
+          <ui-input [field]="edit_form.notes" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Guardar cambios"
+        />
+      </form>
+    </div>
+  </ng-template>
+
+  <ng-template #deactivate_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Cambiar estado</h2>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_deactivate($event)">
+        <ui-field
+          labelfield="Motivo"
+          idfield="loan_deactivate_reason"
+          [field]="deactivate_form.reason"
+          required
+        >
+          <ui-input [field]="deactivate_form.reason" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Guardar"
+        />
+      </form>
+    </div>
+  </ng-template>
+
+  <ng-template #delete_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Anular préstamo</h2>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_delete($event)">
+        <ui-field
+          labelfield="Motivo de anulación"
+          idfield="loan_delete_reason"
+          [field]="delete_form.reason"
+          required
+        >
+          <ui-input [field]="delete_form.reason" />
+        </ui-field>
+
+        <ui-button
+          variant="error"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Anular préstamo"
+        />
+      </form>
+    </div>
+  </ng-template>
+} @else {
+  <div class="flex justify-center p-8">
+    <ui-icon icon="loading" class="animate-spin text-2xl text-primary" />
+  </div>
+}
