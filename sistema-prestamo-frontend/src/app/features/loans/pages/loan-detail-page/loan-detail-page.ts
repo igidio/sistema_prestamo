@@ -3,6 +3,7 @@ import {
   Component,
   computed,
   inject,
+  OnDestroy,
   OnInit,
   signal,
   TemplateRef,
@@ -10,6 +11,7 @@ import {
 } from '@angular/core';
 import { form, required, submit } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
+import type { Subscription } from 'rxjs';
 import type { ApiError } from '../../../../core/interfaces/session.interface';
 import { SessionService } from '../../../../core/services/session.service';
 import { CurrencyBsPipe } from '../../../../shared/pipes/currency-bs.pipe';
@@ -23,9 +25,15 @@ import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import { UiField } from '../../../../shared/ui/ui-field/ui-field';
 import { UiIcon } from '../../../../shared/ui/ui-icon/ui-icon';
 import { UiInput } from '../../../../shared/ui/ui-input/ui-input';
+import { UiSelect } from '../../../../shared/ui/ui-select/ui-select';
 import { UiTable, type PaginationResponse } from '../../../../shared/ui/ui-table/ui-table';
 import { create_text_field, type TableField } from '../../../../shared/ui/ui-table/ui-table-helper';
 import { LoanStatusBadge } from '../../components/loan-status-badge';
+import { PaymentsService, type payment_method } from '../../../payments/services/payments.service';
+import {
+  GuaranteeTypesService,
+  type guarantee_type,
+} from '../../../guarantee-types/services/guarantee-types.service';
 import {
   LoansService,
   type loan_collateral,
@@ -34,6 +42,7 @@ import {
   type loan_history,
   type loan_installment,
   type loan_payment,
+  type payment_modality,
 } from '../../services/loans.service';
 
 const tabs = [
@@ -42,6 +51,22 @@ const tabs = [
   { label: 'Pagos', value: 'payments' },
   { label: 'Garantías', value: 'collateral' },
   { label: 'Historial', value: 'history' },
+];
+
+const method_options = [
+  { value: 'cash', label: 'Efectivo' },
+  { value: 'qr', label: 'QR' },
+  { value: 'transfer', label: 'Transferencia' },
+];
+
+const kind_options = [
+  { value: 'payment', label: 'Cobro' },
+  { value: 'full_settlement', label: 'Cancelación total' },
+];
+
+const modality_options = [
+  { value: 'installments', label: 'Cuotas mensuales' },
+  { value: 'single_payment', label: 'Pago único al vencimiento' },
 ];
 
 const api_message = (error: unknown, fallback: string) => {
@@ -61,14 +86,17 @@ const api_message = (error: unknown, fallback: string) => {
     UiField,
     UiIcon,
     UiInput,
+    UiSelect,
     UiTable,
     LoanStatusBadge,
   ],
   templateUrl: './loan-detail-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class LoanDetailPage implements OnInit {
+export default class LoanDetailPage implements OnInit, OnDestroy {
   private service = inject(LoansService);
+  private payments_service = inject(PaymentsService);
+  private guarantee_types = inject(GuaranteeTypesService);
   private session = inject(SessionService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -77,16 +105,33 @@ export default class LoanDetailPage implements OnInit {
   private toast = inject(ToastService);
   private date_pipe = new DateDdMmYyyyPipe();
   private currency_pipe = new CurrencyBsPipe();
+  private route_sub?: Subscription;
 
   protected readonly tabs = tabs;
   protected readonly active_tab = signal('summary');
   protected readonly loan = signal<loan_detail | null>(null);
   protected readonly contract = signal<loan_contract | null>(null);
+  protected readonly types = signal<guarantee_type[]>([]);
   protected readonly is_loading = signal(false);
   protected readonly form_error = signal<string | null>(null);
 
   protected readonly can_edit = computed(() => this.session.has_role(['admin', 'advisor']));
   protected readonly can_admin = computed(() => this.session.has_role(['admin']));
+  protected readonly can_collect = computed(
+    () =>
+      this.session.has_role(['admin', 'cashier']) &&
+      this.loan()?.status === 'active' &&
+      (this.loan()?.balance ?? 0) > 0,
+  );
+  protected readonly can_waive = computed(
+    () => this.session.has_role(['admin']) && (this.loan()?.late_fee_due ?? 0) > 0,
+  );
+  protected readonly can_renew = computed(
+    () => this.can_edit() && this.loan()?.status === 'active',
+  );
+  protected readonly type_options = computed(() =>
+    this.types().map((type) => ({ value: String(type.id), label: type.name })),
+  );
 
   protected readonly edit_model = signal({
     notes: '',
@@ -104,6 +149,39 @@ export default class LoanDetailPage implements OnInit {
     required(path.reason, { message: 'Ingresa el motivo.' });
   });
 
+  protected readonly collect_model = signal({
+    amount: '',
+    method: 'cash' as payment_method,
+    kind: 'payment' as 'payment' | 'full_settlement',
+    paid_at: new Date().toISOString().slice(0, 10),
+    notes: '',
+  });
+  protected readonly collect_form = form(this.collect_model, (path) => {
+    required(path.amount, { message: 'Ingresa el monto.' });
+    required(path.paid_at, { message: 'Elige la fecha.' });
+  });
+
+  protected readonly waiver_model = signal({ amount: '', notes: '' });
+  protected readonly waiver_form = form(this.waiver_model, (path) => {
+    required(path.amount, { message: 'Ingresa la mora a condonar.' });
+    required(path.notes, { message: 'Ingresa el motivo.' });
+  });
+
+  protected readonly renew_model = signal({
+    guarantee_type_id: '',
+    amount: '',
+    term_months: '',
+    payment_modality: 'installments' as payment_modality,
+    start_date: new Date().toISOString().slice(0, 10),
+    notes: '',
+  });
+  protected readonly renew_form = form(this.renew_model, (path) => {
+    required(path.guarantee_type_id, { message: 'Elige el tipo de garantía.' });
+    required(path.amount, { message: 'Ingresa el monto.' });
+    required(path.term_months, { message: 'Ingresa el plazo.' });
+    required(path.start_date, { message: 'Elige la fecha.' });
+  });
+
   protected readonly edit_modal = viewChild.required('edit_modal', {
     read: TemplateRef,
   });
@@ -111,6 +189,15 @@ export default class LoanDetailPage implements OnInit {
     read: TemplateRef,
   });
   protected readonly delete_modal = viewChild.required('delete_modal', {
+    read: TemplateRef,
+  });
+  protected readonly collect_modal = viewChild.required('collect_modal', {
+    read: TemplateRef,
+  });
+  protected readonly waiver_modal = viewChild.required('waiver_modal', {
+    read: TemplateRef,
+  });
+  protected readonly renew_modal = viewChild.required('renew_modal', {
     read: TemplateRef,
   });
   protected readonly contract_drawer = viewChild.required('contract_drawer', {
@@ -238,7 +325,20 @@ export default class LoanDetailPage implements OnInit {
   async ngOnInit(): Promise<void> {
     const tab = this.route.snapshot.queryParamMap.get('tab');
     this.active_tab.set(tabs.some((item) => item.value === tab) ? tab! : 'summary');
-    await this.load();
+
+    this.route_sub = this.route.paramMap.subscribe(async () => {
+      await this.load();
+    });
+
+    try {
+      this.types.set(await this.guarantee_types.list('true'));
+    } catch {
+      this.types.set([]);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.route_sub?.unsubscribe();
   }
 
   private async load(): Promise<void> {
@@ -272,6 +372,172 @@ export default class LoanDetailPage implements OnInit {
       is_last_page: true,
     };
   }
+
+  protected readonly method_options = method_options;
+  protected readonly kind_options = kind_options;
+  protected readonly modality_options = modality_options;
+
+  protected open_collect = async (): Promise<void> => {
+    const loan = this.loan();
+
+    if (!loan) return;
+
+    this.collect_model.set({
+      amount: loan.balance.toFixed(2),
+      method: 'cash',
+      kind: 'payment',
+      paid_at: new Date().toISOString().slice(0, 10),
+      notes: '',
+    });
+    this.form_error.set(null);
+
+    await this.modal.open_with_content({
+      template: this.collect_modal(),
+      size: 'md',
+      closable: true,
+    });
+  };
+
+  protected submit_collect = async (event: SubmitEvent): Promise<void> => {
+    event.preventDefault();
+
+    const loan = this.loan();
+
+    if (!loan || this.is_loading()) return;
+
+    this.form_error.set(null);
+
+    await submit(this.collect_form, async () => {
+      this.is_loading.set(true);
+
+      try {
+        const value = this.collect_model();
+
+        await this.payments_service.create({
+          loan_id: loan.id,
+          amount: Number(value.amount),
+          method: value.method,
+          kind: value.kind,
+          paid_at: `${value.paid_at}T12:00:00`,
+          notes: value.notes || undefined,
+        });
+
+        this.modal.close();
+        await this.load();
+        this.toast.show({ message: 'Cobro registrado.', type: 'success' });
+      } catch (error) {
+        this.form_error.set(api_message(error, 'No se pudo registrar el cobro.'));
+      } finally {
+        this.is_loading.set(false);
+      }
+    });
+  };
+
+  protected open_renew = async (): Promise<void> => {
+    const loan = this.loan();
+
+    if (!loan) return;
+
+    this.renew_model.set({
+      guarantee_type_id: String(loan.guarantee_type_id),
+      amount: loan.amount.toFixed(2),
+      term_months: String(loan.term_months),
+      payment_modality: loan.payment_modality,
+      start_date: new Date().toISOString().slice(0, 10),
+      notes: '',
+    });
+    this.form_error.set(null);
+
+    await this.modal.open_with_content({
+      template: this.renew_modal(),
+      size: 'md',
+      closable: true,
+    });
+  };
+
+  protected submit_renew = async (event: SubmitEvent): Promise<void> => {
+    event.preventDefault();
+
+    const loan = this.loan();
+
+    if (!loan || this.is_loading()) return;
+
+    this.form_error.set(null);
+
+    await submit(this.renew_form, async () => {
+      this.is_loading.set(true);
+
+      try {
+        const value = this.renew_model();
+        const created = await this.service.renew(loan.id, {
+          guarantee_type_id: Number(value.guarantee_type_id),
+          amount: Number(value.amount),
+          term_months: Number(value.term_months),
+          payment_modality: value.payment_modality,
+          start_date: value.start_date,
+          notes: value.notes || undefined,
+        });
+
+        this.modal.close();
+        this.toast.show({ message: 'Préstamo renovado.', type: 'success' });
+        await this.router.navigate(['/loans', created.id]);
+      } catch (error) {
+        this.form_error.set(api_message(error, 'No se pudo renovar el préstamo.'));
+      } finally {
+        this.is_loading.set(false);
+      }
+    });
+  };
+
+  protected open_waiver = async (): Promise<void> => {
+    const loan = this.loan();
+
+    if (!loan) return;
+
+    this.waiver_model.set({
+      amount: loan.late_fee_due.toFixed(2),
+      notes: '',
+    });
+    this.form_error.set(null);
+
+    await this.modal.open_with_content({
+      template: this.waiver_modal(),
+      size: 'sm',
+      closable: true,
+    });
+  };
+
+  protected submit_waiver = async (event: SubmitEvent): Promise<void> => {
+    event.preventDefault();
+
+    const loan = this.loan();
+
+    if (!loan || this.is_loading()) return;
+
+    this.form_error.set(null);
+
+    await submit(this.waiver_form, async () => {
+      this.is_loading.set(true);
+
+      try {
+        const value = this.waiver_model();
+
+        await this.payments_service.waiver({
+          loan_id: loan.id,
+          amount: Number(value.amount),
+          notes: value.notes,
+        });
+
+        this.modal.close();
+        await this.load();
+        this.toast.show({ message: 'Mora condonada.', type: 'success' });
+      } catch (error) {
+        this.form_error.set(api_message(error, 'No se pudo condonar la mora.'));
+      } finally {
+        this.is_loading.set(false);
+      }
+    });
+  };
 
   protected code(id: number): string {
     return String(id).padStart(4, '0');

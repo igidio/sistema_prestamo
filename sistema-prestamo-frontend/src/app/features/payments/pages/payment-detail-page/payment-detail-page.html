@@ -1,0 +1,90 @@
+@if (payment(); as p) {
+  <div class="flex flex-col gap-4">
+    <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+      <div class="flex flex-col gap-1">
+        <h1 class="text-2xl font-bold tracking-tight">{{ p.code }}</h1>
+        <p class="text-sm text-base-content/60">
+          {{ p.customer_name }} · CI {{ p.customer_ci }} · Préstamo #{{ loan_code(p.loan_id) }}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-2 print:hidden">
+        <ui-button variant="primary" icon="eye" label="Imprimir" (click)="print()" />
+        @if (can_cancel()) {
+          <ui-button variant="error" icon="trash" label="Anular" (click)="open_cancel()" />
+        }
+      </div>
+    </div>
+
+    <ui-card>
+      <div class="receipt-print flex flex-col gap-4">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-bold">Recibo de pago</h2>
+            <p class="text-base-content/60">{{ p.code }}</p>
+          </div>
+          <p class="text-base-content/60">
+            {{ p.paid_at | date_dd_mm_yyyy }}
+          </p>
+        </div>
+
+        <div class="grid gap-2 text-sm md:grid-cols-2">
+          <p><b>Cliente:</b> {{ p.customer_name }}</p>
+          <p><b>CI:</b> {{ p.customer_ci }}</p>
+          <p><b>Préstamo:</b> #{{ loan_code(p.loan_id) }}</p>
+          <p><b>Método:</b> {{ p.method }}</p>
+          <p><b>Tipo:</b> {{ p.kind }}</p>
+          <p><b>Monto:</b> {{ p.amount | currency_bs }}</p>
+        </div>
+
+        <div>
+          <p class="mb-2 font-semibold">Desglose</p>
+          <ui-table [fields]="allocation_fields" [content]="allocation_content()" />
+        </div>
+
+        <div class="flex justify-end gap-6 text-sm">
+          <span>Total asignado</span>
+          <b>{{ total() | currency_bs }}</b>
+        </div>
+
+        @if (p.notes) {
+          <p class="text-sm"><b>Notas:</b> {{ p.notes }}</p>
+        }
+      </div>
+    </ui-card>
+  </div>
+
+  <ng-template #cancel_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Anular cobro</h2>
+
+      @if (error_message(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_cancel($event)">
+        <ui-field
+          labelfield="Motivo"
+          idfield="payment_cancel_reason"
+          [field]="cancel_form.reason"
+          required
+        >
+          <ui-input [field]="cancel_form.reason" />
+        </ui-field>
+
+        <ui-button
+          variant="error"
+          type="submit"
+          block
+          [disabled]="removing()"
+          [spin]="removing()"
+          label="Anular cobro"
+        />
+      </form>
+    </div>
+  </ng-template>
+} @else {
+  <div class="flex justify-center p-8">
+    <ui-icon icon="loading" class="animate-spin text-2xl text-primary" />
+  </div>
+}

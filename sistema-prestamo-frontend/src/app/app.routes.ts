@@ -91,8 +91,13 @@ export const routes: Routes = [
       {
         path: 'payments',
         title: 'Pagos',
-        data: { title: 'Pagos' },
-        loadComponent: placeholder,
+        loadComponent: () => import('./features/payments/pages/payments-page/payments-page'),
+      },
+      {
+        path: 'payments/:id',
+        title: 'Recibo de pago',
+        loadComponent: () =>
+          import('./features/payments/pages/payment-detail-page/payment-detail-page'),
       },
       {
         path: 'collaterals',

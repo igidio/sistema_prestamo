@@ -14,11 +14,14 @@
   }
 
   .contract-print,
-  .contract-print * {
+  .contract-print *,
+  .receipt-print,
+  .receipt-print * {
     visibility: visible;
   }
 
-  .contract-print {
+  .contract-print,
+  .receipt-print {
     position: absolute;
     inset: 0;
     padding: 24px;

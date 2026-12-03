@@ -17,6 +17,15 @@
 
       <div class="flex flex-wrap gap-2">
         <ui-button variant="ghost" icon="eye" label="Contrato" (click)="open_contract()" />
+        @if (can_collect()) {
+          <ui-button variant="primary" icon="money" label="Cobrar" (click)="open_collect()" />
+        }
+        @if (can_waive()) {
+          <ui-button variant="ghost" icon="edit" label="Condonar" (click)="open_waiver()" />
+        }
+        @if (can_renew()) {
+          <ui-button variant="ghost" icon="reset" label="Renovar" (click)="open_renew()" />
+        }
         @if (can_edit()) {
           <ui-button variant="ghost" icon="edit" label="Editar" (click)="open_edit()" />
         }
@@ -199,6 +208,164 @@
           </div>
         </div>
       }
+    </div>
+  </ng-template>
+
+  <ng-template #collect_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Registrar cobro</h2>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_collect($event)">
+        <ui-field
+          labelfield="Monto en Bs."
+          idfield="collect_amount"
+          [field]="collect_form.amount"
+          required
+        >
+          <ui-input [field]="collect_form.amount" />
+        </ui-field>
+
+        <div class="grid gap-3 grid-cols-2">
+          <ui-field labelfield="Método" idfield="collect_method" [field]="collect_form.method">
+            <ui-select [options]="method_options" [field]="collect_form.method" />
+          </ui-field>
+
+          <ui-field labelfield="Tipo" idfield="collect_kind" [field]="collect_form.kind">
+            <ui-select [options]="kind_options" [field]="collect_form.kind" />
+          </ui-field>
+        </div>
+
+        <ui-field
+          labelfield="Fecha del cobro"
+          idfield="collect_paid_at"
+          [field]="collect_form.paid_at"
+          required
+        >
+          <ui-input type="date" [field]="collect_form.paid_at" />
+        </ui-field>
+
+        <ui-field labelfield="Notas" idfield="collect_notes" [field]="collect_form.notes">
+          <ui-input [field]="collect_form.notes" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Cobrar"
+        />
+      </form>
+    </div>
+  </ng-template>
+
+  <ng-template #waiver_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Condonar mora</h2>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_waiver($event)">
+        <ui-field
+          labelfield="Mora a condonar"
+          idfield="waiver_amount"
+          [field]="waiver_form.amount"
+          required
+        >
+          <ui-input [field]="waiver_form.amount" />
+        </ui-field>
+
+        <ui-field labelfield="Motivo" idfield="waiver_notes" [field]="waiver_form.notes" required>
+          <ui-input [field]="waiver_form.notes" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Condonar"
+        />
+      </form>
+    </div>
+  </ng-template>
+
+  <ng-template #renew_modal>
+    <div class="flex flex-col gap-4">
+      <h2 class="text-xl font-bold tracking-tight">Renovar préstamo</h2>
+
+      @if (form_error(); as message) {
+        <ui-alert variant="error" [label]="message" />
+      }
+
+      <form class="flex flex-col gap-4" (submit)="submit_renew($event)">
+        <ui-field
+          labelfield="Tipo de garantía"
+          idfield="renew_type"
+          [field]="renew_form.guarantee_type_id"
+          required
+        >
+          <ui-select [options]="type_options()" [field]="renew_form.guarantee_type_id" />
+        </ui-field>
+
+        <div class="grid gap-3 grid-cols-2">
+          <ui-field
+            labelfield="Capital en Bs."
+            idfield="renew_amount"
+            [field]="renew_form.amount"
+            required
+          >
+            <ui-input [field]="renew_form.amount" />
+          </ui-field>
+
+          <ui-field
+            labelfield="Plazo en meses"
+            idfield="renew_term"
+            [field]="renew_form.term_months"
+            required
+          >
+            <ui-input [field]="renew_form.term_months" />
+          </ui-field>
+        </div>
+
+        <ui-field
+          labelfield="Modalidad"
+          idfield="renew_modality"
+          [field]="renew_form.payment_modality"
+        >
+          <ui-select [options]="modality_options" [field]="renew_form.payment_modality" />
+        </ui-field>
+
+        <ui-field
+          labelfield="Fecha de entrega"
+          idfield="renew_start_date"
+          [field]="renew_form.start_date"
+          required
+        >
+          <ui-input type="date" [field]="renew_form.start_date" />
+        </ui-field>
+
+        <ui-field labelfield="Notas" idfield="renew_notes" [field]="renew_form.notes">
+          <ui-input [field]="renew_form.notes" />
+        </ui-field>
+
+        <ui-button
+          variant="primary"
+          type="submit"
+          block
+          [disabled]="is_loading()"
+          [spin]="is_loading()"
+          label="Renovar"
+        />
+      </form>
     </div>
   </ng-template>
 

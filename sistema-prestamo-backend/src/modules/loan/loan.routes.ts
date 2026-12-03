@@ -1,40 +1,56 @@
-import { Elysia } from "elysia"
-import { plugin_auth } from "~/plugins/auth"
+import { Elysia } from "elysia";
+import { plugin_auth } from "~/plugins/auth";
 import {
   LoanCreateSchema,
   LoanIdSchema,
   LoanListQuerySchema,
   LoanReasonSchema,
-  LoanUpdateSchema
-} from "./loan.dto"
-import { loan_service } from "./loan.service"
+  LoanRenewSchema,
+  LoanUpdateSchema,
+} from "./loan.dto";
+import { loan_service } from "./loan.service";
 
 export const loan_routes = new Elysia({ prefix: "/api/loan" })
   .use(plugin_auth)
   .get("/", async ({ query }) => await loan_service.list(query), {
     auth: true,
-    query: LoanListQuerySchema
+    query: LoanListQuerySchema,
   })
   .get(
     "/:id/contract",
     async ({ params }) => await loan_service.contract(params.id),
     {
       auth: true,
-      params: LoanIdSchema
-    }
+      params: LoanIdSchema,
+    },
+  )
+  .get(
+    "/:id/balance",
+    async ({ params }) => await loan_service.balance(params.id),
+    {
+      auth: true,
+      params: LoanIdSchema,
+    },
   )
   .get("/:id", async ({ params }) => await loan_service.get(params.id), {
     auth: true,
-    params: LoanIdSchema
+    params: LoanIdSchema,
+  })
+  .post("/", async ({ body, user }) => await loan_service.create(body, user), {
+    auth: true,
+    role: ["admin", "advisor"],
+    body: LoanCreateSchema,
   })
   .post(
-    "/",
-    async ({ body, user }) => await loan_service.create(body, user),
+    "/:id/renew",
+    async ({ params, body, user }) =>
+      await loan_service.renew(params.id, body, user),
     {
       auth: true,
       role: ["admin", "advisor"],
-      body: LoanCreateSchema
-    }
+      params: LoanIdSchema,
+      body: LoanRenewSchema,
+    },
   )
   .patch(
     "/:id",
@@ -43,8 +59,8 @@ export const loan_routes = new Elysia({ prefix: "/api/loan" })
       auth: true,
       role: ["admin", "advisor"],
       params: LoanIdSchema,
-      body: LoanUpdateSchema
-    }
+      body: LoanUpdateSchema,
+    },
   )
   .patch(
     "/:id/deactivate",
@@ -54,8 +70,8 @@ export const loan_routes = new Elysia({ prefix: "/api/loan" })
       auth: true,
       role: ["admin"],
       params: LoanIdSchema,
-      body: LoanReasonSchema
-    }
+      body: LoanReasonSchema,
+    },
   )
   .delete(
     "/:id",
@@ -65,6 +81,6 @@ export const loan_routes = new Elysia({ prefix: "/api/loan" })
       auth: true,
       role: ["admin"],
       params: LoanIdSchema,
-      body: LoanReasonSchema
-    }
-  )
+      body: LoanReasonSchema,
+    },
+  );

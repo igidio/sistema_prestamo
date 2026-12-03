@@ -22,9 +22,11 @@ export interface loan_row {
   notes: string | null;
   created_at: string;
   balance: number;
+  late_fee_due: number;
   days_overdue: number;
   is_overdue: boolean;
   deactivated_at: string | null;
+  guarantee_type_id: number;
   guarantee_type_name: string;
 }
 
@@ -129,6 +131,15 @@ export interface loan_payload {
   collaterals: loan_collateral_payload[];
 }
 
+export interface renew_payload {
+  guarantee_type_id: number;
+  amount: number;
+  term_months: number;
+  payment_modality: payment_modality;
+  start_date: string;
+  notes?: string;
+}
+
 export interface loan_contract extends loan_detail {
   code: string;
 }
@@ -164,6 +175,10 @@ export class LoansService {
 
   async create(data: loan_payload): Promise<loan_detail> {
     return await firstValueFrom(this.http.post<loan_detail>(this.base_url, data));
+  }
+
+  async renew(id: number, data: renew_payload): Promise<loan_detail> {
+    return await firstValueFrom(this.http.post<loan_detail>(`${this.base_url}/${id}/renew`, data));
   }
 
   async update(id: number, data: { notes?: string; due_date?: string }): Promise<loan_detail> {
