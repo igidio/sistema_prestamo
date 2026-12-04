@@ -1,48 +1,65 @@
-<div class="flex flex-col gap-4">
+<div class="flex flex-col gap-6">
   <div class="flex flex-col gap-1">
+    <ui-breadcrumbs [data]="crumbs" />
     <h1 class="text-2xl font-bold tracking-tight">Notificaciones WhatsApp</h1>
     <p class="text-sm text-base-content/60">Historial de envíos y avisos programados.</p>
   </div>
 
-  <ui-card title="Filtros">
-    <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-6" (submit)="apply_filters($event)">
-      <ui-field labelfield="Buscar" idfield="notification_q" [field]="filters_form.q">
-        <ui-input placeholder="Cliente, CI o teléfono" [field]="filters_form.q" />
-      </ui-field>
+  <ui-card
+    header_label="Notificaciones"
+    _class="border border-base-content/10"
+    [header_loading]="is_loading()"
+    [header_revert]="clear_filters"
+    [header_reload]="reload"
+  >
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-3">
+        <ui-table-filters
+          label="Filtrar:"
+          [filters]="filter_defs"
+          [active]="active_filters()"
+          (activeChange)="on_filter_change($event)"
+        />
 
-      <ui-field labelfield="Evento" idfield="notification_event" [field]="filters_form.event">
-        <ui-select [options]="event_options" [field]="filters_form.event" />
-      </ui-field>
+        <div class="flex flex-col-reverse gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <ui-table-limits
+            label="Mostrar:"
+            [limits]="limits"
+            [current]="limit()"
+            (currentChange)="on_limit($event)"
+          />
 
-      <ui-field labelfield="Estado" idfield="notification_status" [field]="filters_form.status">
-        <ui-select [options]="status_options" [field]="filters_form.status" />
-      </ui-field>
-
-      <ui-field labelfield="Desde" idfield="notification_from" [field]="filters_form.from">
-        <ui-input type="date" [field]="filters_form.from" />
-      </ui-field>
-
-      <ui-field labelfield="Hasta" idfield="notification_to" [field]="filters_form.to">
-        <ui-input type="date" [field]="filters_form.to" />
-      </ui-field>
-
-      <div class="flex items-end gap-2">
-        <ui-button variant="primary" type="submit" icon="search" label="Buscar" />
-        <ui-button variant="ghost" label="Limpiar" (click)="clear_filters()" />
+          <div class="grid w-full grid-cols-[auto_1fr] items-center gap-x-2 gap-y-2 lg:max-w-md">
+            <div class="col-start-2">
+              <ui-table-search
+                placeholder="Cliente, CI o teléfono"
+                [value]="search()"
+                (valueChange)="on_search($event)"
+              />
+            </div>
+            <div class="col-span-2">
+              <date-range
+                idfield="notifications"
+                [from]="from()"
+                [to]="to()"
+                (fromChange)="on_from($event)"
+                (toChange)="on_to($event)"
+              />
+            </div>
+          </div>
+        </div>
       </div>
-    </form>
-  </ui-card>
 
-  <ui-card title="Historial">
-    <ui-table [fields]="fields" [content]="content()" [zebra]="true" />
-
-    <div class="mt-3 flex justify-end">
-      <ui-pagination
-        [total_items]="count()"
-        [items_per_page]="limit"
-        [page]="page()"
-        (pageChange)="select_page($event)"
-      />
+      <ui-table [fields]="fields" [content]="content()" bordered zebra>
+        <div slot="post-table" class="flex justify-end">
+          <ui-table-pagination
+            [total_items]="count()"
+            [items_per_page]="limit()"
+            [current_page]="page()"
+            (current_pageChange)="on_page($event)"
+          />
+        </div>
+      </ui-table>
     </div>
   </ui-card>
 </div>

@@ -15,16 +15,16 @@ export class ToastService {
     const { message, type = 'info', duration = 3000, position = default_toast_position } = options;
 
     if (type === 'error') {
-      this.error_count.update(count => count + 1);
+      this.error_count.update((count) => count + 1);
     }
 
-    this.toasts.update(items => [...items, { id, message, type, duration, position }]);
+    this.toasts.update((items) => [...items, { id, message, type, duration, position }]);
     if (duration > 0) {
       setTimeout(() => this.remove(id), duration);
     }
   }
 
   remove(id: number): void {
-    this.toasts.update(items => items.filter(item => item.id !== id));
+    this.toasts.update((items) => items.filter((item) => item.id !== id));
   }
 }

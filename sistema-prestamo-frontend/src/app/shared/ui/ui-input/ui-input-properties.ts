@@ -14,7 +14,19 @@ export const input_sizes: { [key in InputSize]: InputSizeInterface } = {
   xl: { class: 'input-xl' },
 };
 
-export type InputType = 'text' | 'password' | 'email' | 'number' | 'url' | 'tel' | 'search' | 'date' | 'datetime-local' | 'month' | 'time' | 'week';
+export type InputType =
+  | 'text'
+  | 'password'
+  | 'email'
+  | 'number'
+  | 'url'
+  | 'tel'
+  | 'search'
+  | 'date'
+  | 'datetime-local'
+  | 'month'
+  | 'time'
+  | 'week';
 
 export type InputColor = UiColors;
 

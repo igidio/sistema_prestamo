@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
-import { UiIcon } from '../../shared/ui/ui-icon/ui-icon';
+import { RouterOutlet } from '@angular/router';
 import { UiThemeController } from '../../shared/ui/ui-themecontroller/ui-themecontroller';
 
 @Component({
   selector: 'auth-layout',
-  imports: [RouterOutlet, RouterLink, UiIcon, UiThemeController],
+  imports: [RouterOutlet, UiThemeController],
   templateUrl: './AuthLayout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

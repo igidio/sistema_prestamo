@@ -1,4 +1,10 @@
 <div class="flex flex-col gap-4">
+  <ui-breadcrumbs
+    [data]="[
+      { label: 'Inicio', route: '/dashboard', icon: 'dashboard' },
+      { label: 'Mi cuenta', route: '' },
+    ]"
+  />
   <div class="flex flex-col gap-1">
     <h1 class="text-2xl font-bold tracking-tight">Mi cuenta</h1>
     <p class="text-sm text-base-content/60">Actualiza tus datos de contacto y tu contraseña.</p>

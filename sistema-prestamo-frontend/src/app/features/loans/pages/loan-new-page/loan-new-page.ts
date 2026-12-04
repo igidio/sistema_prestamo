@@ -12,6 +12,7 @@ import type { ApiError } from '../../../../core/interfaces/session.interface';
 import { SessionService } from '../../../../core/services/session.service';
 import { CurrencyBsPipe } from '../../../../shared/pipes/currency-bs.pipe';
 import { UiAlert } from '../../../../shared/ui/ui-alert/ui-alert';
+import { UiBreadcrumbs } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import { UiField } from '../../../../shared/ui/ui-field/ui-field';
@@ -51,7 +52,7 @@ const api_message = (error: unknown, fallback: string) => {
 
 @Component({
   selector: 'loan-new-page',
-  imports: [CurrencyBsPipe, UiAlert, UiButton, UiCard, UiField, UiInput, UiSelect],
+  imports: [CurrencyBsPipe, UiAlert, UiBreadcrumbs, UiButton, UiCard, UiField, UiInput, UiSelect],
   templateUrl: './loan-new-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

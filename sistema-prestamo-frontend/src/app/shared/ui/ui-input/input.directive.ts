@@ -28,8 +28,8 @@ export class InputDirective<T = string | number> {
     return {
       get: () => this.value(),
       set: (v) => this.value.set(v),
-      dirty: () => { },
-      touched: () => { },
+      dirty: () => {},
+      touched: () => {},
     };
   });
 }

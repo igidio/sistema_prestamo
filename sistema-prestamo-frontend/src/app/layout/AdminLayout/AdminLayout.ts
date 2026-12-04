@@ -3,6 +3,8 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import type { user_role } from '../../core/interfaces/session.interface';
 import { SessionService } from '../../core/services/session.service';
 import { UiButton } from '../../shared/ui/ui-button/ui-button';
+import { UiDropdown } from '../../shared/ui/ui-dropdown/ui-dropdown';
+import { UiDropdownItem } from '../../shared/ui/ui-dropdown-item/ui-dropdown-item';
 import { UiIcon } from '../../shared/ui/ui-icon/ui-icon';
 import { UiThemeController } from '../../shared/ui/ui-themecontroller/ui-themecontroller';
 import { navigation_items } from './navigation';
@@ -15,7 +17,16 @@ const role_labels: Record<user_role, string> = {
 
 @Component({
   selector: 'admin-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, UiButton, UiIcon, UiThemeController],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    UiButton,
+    UiDropdown,
+    UiDropdownItem,
+    UiIcon,
+    UiThemeController,
+  ],
   templateUrl: './AdminLayout.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -36,6 +47,27 @@ export default class AdminLayout {
     const user = this.user();
 
     return user ? role_labels[user.role] : '';
+  });
+  protected readonly initials = computed(() => {
+    const user = this.user();
+
+    if (!user) return '';
+
+    const first = user.profile.first_name.trim().charAt(0);
+    const last = user.profile.last_name.trim().charAt(0);
+
+    return `${first}${last}`.toUpperCase();
+  });
+  protected readonly groups = computed(() => {
+    const items = this.items();
+
+    return [
+      { label: 'Operación', items: items.filter((item) => item.section === 'operacion') },
+      {
+        label: 'Administración',
+        items: items.filter((item) => item.section === 'administracion'),
+      },
+    ].filter((group) => group.items.length > 0);
   });
 
   protected toggle_mobile(): void {

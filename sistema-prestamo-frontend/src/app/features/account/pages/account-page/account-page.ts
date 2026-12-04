@@ -5,6 +5,7 @@ import type { ApiError, user_role } from '../../../../core/interfaces/session.in
 import { SessionService } from '../../../../core/services/session.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { UiAlert } from '../../../../shared/ui/ui-alert/ui-alert';
+import { UiBreadcrumbs } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs';
 import { UiBadge } from '../../../../shared/ui/ui-badge/ui-badge';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
 import { UiField } from '../../../../shared/ui/ui-field/ui-field';
@@ -21,7 +22,7 @@ const role_labels: Record<user_role, string> = {
 
 @Component({
   selector: 'account-page',
-  imports: [UiAlert, UiBadge, UiButton, UiField, UiInput, UiTabs, UiTabsItem],
+  imports: [UiAlert, UiBadge, UiBreadcrumbs, UiButton, UiField, UiInput, UiTabs, UiTabsItem],
   templateUrl: './account-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

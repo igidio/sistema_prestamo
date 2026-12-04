@@ -9,37 +9,37 @@ import { textarea_sizes } from './ui-textarea-properties';
 export type { TextareaSize };
 
 @Component({
-    selector: 'ui-textarea',
-    templateUrl: './ui-textarea.html',
-    providers: [
-        {
-            provide: FieldControllable,
-            useExisting: UiTextarea,
-        },
-    ],
-    hostDirectives: [
-        {
-            directive: InputDirective,
-            inputs: ['field', 'value'],
-            outputs: ['valueChange'],
-        },
-    ],
+  selector: 'ui-textarea',
+  templateUrl: './ui-textarea.html',
+  providers: [
+    {
+      provide: FieldControllable,
+      useExisting: UiTextarea,
+    },
+  ],
+  hostDirectives: [
+    {
+      directive: InputDirective,
+      inputs: ['field', 'value'],
+      outputs: ['valueChange'],
+    },
+  ],
 })
 export class UiTextarea extends UiFieldControl implements FieldControllable {
-    placeholder = input<string>('');
-    color = input<UiColors>();
-    size = input<TextareaSize>('md');
-    rows = input(4, { transform: numberAttribute });
-    resizable = input(true, { transform: booleanAttribute });
-    readonly = input(false, { transform: booleanAttribute });
-    disabled = input(false, { transform: booleanAttribute });
-    readonly model = inject(InputDirective<string>).adapter;
+  placeholder = input<string>('');
+  color = input<UiColors>();
+  size = input<TextareaSize>('md');
+  rows = input(4, { transform: numberAttribute });
+  resizable = input(true, { transform: booleanAttribute });
+  readonly = input(false, { transform: booleanAttribute });
+  disabled = input(false, { transform: booleanAttribute });
+  readonly model = inject(InputDirective<string>).adapter;
 
-    get textarea_classes(): string {
-        const classes = ['textarea'];
-        if (this.color()) classes.push(`textarea-${this.color()}`);
-        classes.push(textarea_sizes[this.size()].class);
-        if (!this.resizable()) classes.push('resize-none');
-        return classes.filter(Boolean).join(' ');
-    }
+  get textarea_classes(): string {
+    const classes = ['textarea'];
+    if (this.color()) classes.push(`textarea-${this.color()}`);
+    classes.push(textarea_sizes[this.size()].class);
+    if (!this.resizable()) classes.push('resize-none');
+    return classes.filter(Boolean).join(' ');
+  }
 }

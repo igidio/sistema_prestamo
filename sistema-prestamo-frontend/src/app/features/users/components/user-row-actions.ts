@@ -1,29 +1,14 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiButton } from '../../../shared/ui/ui-button/ui-button';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  TableActions,
+  type TableAction,
+} from '../../../shared/components/table-actions/table-actions';
 import type { user_row } from '../services/users.service';
 
 @Component({
   selector: 'user-row-actions',
-  imports: [UiButton],
-  template: `
-    <div class="flex gap-1">
-      <ui-button size="sm" variant="ghost" icon="edit" aria-label="Editar" (click)="edit()" />
-      <ui-button
-        size="sm"
-        variant="ghost"
-        [icon]="user().deactivated_at ? 'user_check' : 'user_off'"
-        [aria-label]="user().deactivated_at ? 'Reactivar' : 'Desactivar'"
-        (click)="toggle()"
-      />
-      <ui-button
-        size="sm"
-        variant="ghost"
-        icon="trash"
-        aria-label="Dar de baja"
-        (click)="remove()"
-      />
-    </div>
-  `,
+  imports: [TableActions],
+  template: ` <table-actions [idbutton]="'user-' + user().id" [actions]="actions()" /> `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserRowActions {
@@ -32,15 +17,22 @@ export class UserRowActions {
   on_toggle = input.required<(user: user_row) => void>();
   on_remove = input.required<(user: user_row) => void>();
 
-  protected edit(): void {
-    this.on_edit()(this.user());
-  }
+  protected readonly actions = computed<TableAction[]>(() => {
+    const user = this.user();
 
-  protected toggle(): void {
-    this.on_toggle()(this.user());
-  }
-
-  protected remove(): void {
-    this.on_remove()(this.user());
-  }
+    return [
+      { label: 'Editar', icon: 'edit', on_click: () => this.on_edit()(user) },
+      {
+        label: user.deactivated_at ? 'Reactivar' : 'Desactivar',
+        icon: user.deactivated_at ? 'user_check' : 'user_off',
+        on_click: () => this.on_toggle()(user),
+      },
+      {
+        label: 'Dar de baja',
+        icon: 'trash',
+        danger: true,
+        on_click: () => this.on_remove()(user),
+      },
+    ];
+  });
 }

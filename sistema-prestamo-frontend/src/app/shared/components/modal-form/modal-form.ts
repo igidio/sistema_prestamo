@@ -11,11 +11,13 @@ export type ModalFormButton = ComponentInputs<UiButton> & {
   selector: 'modal-form',
   imports: [UiButton],
   templateUrl: './modal-form.html',
-  styles: [`
-    :host {
-      display: contents;
-    }
-  `]
+  styles: [
+    `
+      :host {
+        display: contents;
+      }
+    `,
+  ],
 })
 export class ModalForm {
   modal_service = inject(ModalService);

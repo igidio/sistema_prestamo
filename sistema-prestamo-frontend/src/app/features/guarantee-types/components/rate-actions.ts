@@ -1,30 +1,14 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiButton } from '../../../shared/ui/ui-button/ui-button';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  TableActions,
+  type TableAction,
+} from '../../../shared/components/table-actions/table-actions';
 import type { guarantee_type_rate } from '../services/guarantee-types.service';
 
 @Component({
   selector: 'rate-actions',
-  imports: [UiButton],
-  template: `
-    @if (can_write()) {
-      <div class="flex gap-1">
-        <ui-button
-          size="sm"
-          variant="ghost"
-          icon="edit"
-          aria-label="Editar tramo"
-          (click)="edit()"
-        />
-        <ui-button
-          size="sm"
-          variant="ghost"
-          icon="trash"
-          aria-label="Anular tramo"
-          (click)="remove()"
-        />
-      </div>
-    }
-  `,
+  imports: [TableActions],
+  template: ` <table-actions [idbutton]="'rate-' + rate().id" [actions]="actions()" /> `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RateActions {
@@ -33,11 +17,19 @@ export class RateActions {
   on_edit = input.required<(rate: guarantee_type_rate) => void>();
   on_remove = input.required<(rate: guarantee_type_rate) => void>();
 
-  protected edit(): void {
-    this.on_edit()(this.rate());
-  }
+  protected readonly actions = computed<TableAction[]>(() => {
+    if (!this.can_write()) return [];
 
-  protected remove(): void {
-    this.on_remove()(this.rate());
-  }
+    const rate = this.rate();
+
+    return [
+      { label: 'Editar tramo', icon: 'edit', on_click: () => this.on_edit()(rate) },
+      {
+        label: 'Anular tramo',
+        icon: 'trash',
+        danger: true,
+        on_click: () => this.on_remove()(rate),
+      },
+    ];
+  });
 }

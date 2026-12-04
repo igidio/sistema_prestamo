@@ -1,8 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { available_icons, IconValue } from './icons';
 import { NgClass } from '@angular/common';
 
@@ -15,5 +11,4 @@ import { NgClass } from '@angular/common';
 export class UiIcon {
   icon = input.required<IconValue>();
   available_icons = available_icons;
-
 }

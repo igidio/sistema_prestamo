@@ -20,6 +20,7 @@ import { DrawerService } from '../../../../shared/services/drawer.service';
 import { ModalService } from '../../../../shared/services/modal.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { UiAlert } from '../../../../shared/ui/ui-alert/ui-alert';
+import { UiBreadcrumbs } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import { UiField } from '../../../../shared/ui/ui-field/ui-field';
@@ -81,6 +82,7 @@ const api_message = (error: unknown, fallback: string) => {
     CurrencyBsPipe,
     DateDdMmYyyyPipe,
     UiAlert,
+    UiBreadcrumbs,
     UiButton,
     UiCard,
     UiField,

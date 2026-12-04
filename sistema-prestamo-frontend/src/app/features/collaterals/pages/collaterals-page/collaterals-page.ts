@@ -2,23 +2,28 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   inject,
-  OnInit,
   signal,
   TemplateRef,
   viewChild,
 } from '@angular/core';
-import { form } from '@angular/forms/signals';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import { CurrencyBsPipe } from '../../../../shared/pipes/currency-bs.pipe';
 import { DrawerService } from '../../../../shared/services/drawer.service';
-import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
+import { UiBreadcrumbs } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs';
+import type { UiBreadcrumbsItem } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs-properties';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
-import { UiField } from '../../../../shared/ui/ui-field/ui-field';
-import { UiInput } from '../../../../shared/ui/ui-input/ui-input';
-import { UiPagination } from '../../../../shared/ui/ui-pagination/ui-pagination';
-import { UiSelect } from '../../../../shared/ui/ui-select/ui-select';
 import { UiTable, type PaginationResponse } from '../../../../shared/ui/ui-table/ui-table';
+import {
+  UiTableFilters,
+  type FilterBy,
+} from '../../../../shared/ui/ui-table/modules/ui-table-filters';
+import { UiTableLimits } from '../../../../shared/ui/ui-table/modules/ui-table-limits';
+import { UiTablePagination } from '../../../../shared/ui/ui-table/modules/ui-table-pagination';
+import { UiTableSearch } from '../../../../shared/ui/ui-table/modules/ui-table-search';
 import {
   create_table_field,
   create_text_field,
@@ -39,7 +44,6 @@ import {
 } from '../../services/collaterals.service';
 
 const status_options = [
-  { value: '', label: 'Todos' },
   { value: 'in_custody', label: 'En custodia' },
   { value: 'returned', label: 'Devueltas' },
   { value: 'in_auction', label: 'En remate' },
@@ -48,36 +52,68 @@ const status_options = [
 
 @Component({
   selector: 'collaterals-page',
-  imports: [UiButton, UiCard, UiField, UiInput, UiPagination, UiSelect, UiTable, CollateralDetail],
+  imports: [
+    UiBreadcrumbs,
+    UiCard,
+    UiTable,
+    UiTableFilters,
+    UiTableLimits,
+    UiTablePagination,
+    UiTableSearch,
+    CollateralDetail,
+  ],
   templateUrl: './collaterals-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class CollateralsPage implements OnInit {
+export default class CollateralsPage {
   private service = inject(CollateralsService);
   private types_service = inject(GuaranteeTypesService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private drawer = inject(DrawerService);
+  private destroy_ref = inject(DestroyRef);
+  private search_subject = new Subject<string>();
 
-  protected readonly limit = 10;
-  protected readonly status_options = status_options;
+  protected readonly crumbs: UiBreadcrumbsItem[] = [
+    { label: 'Inicio', route: '/dashboard', icon: 'dashboard' },
+    { label: 'Garantías', route: '' },
+  ];
+  protected readonly limits = [10, 20, 50];
   protected readonly rows = signal<collateral_row[]>([]);
   protected readonly count = signal(0);
   protected readonly page = signal(1);
+  protected readonly limit = signal(10);
+  protected readonly search = signal('');
   protected readonly is_loading = signal(false);
   protected readonly selected_id = signal(0);
   protected readonly types = signal<guarantee_type[]>([]);
-  protected readonly type_options = computed(() => [
-    { value: '', label: 'Todos' },
-    ...this.types().map((type) => ({ value: String(type.id), label: type.name })),
-  ]);
+  protected readonly type_options = computed(() =>
+    this.types().map((type) => ({ value: String(type.id), label: type.name })),
+  );
 
   protected readonly filters_model = signal<{
-    q: string;
     custody_status: custody_status | '';
     guarantee_type_id: string;
-  }>({ q: '', custody_status: '', guarantee_type_id: '' });
-  protected readonly filters_form = form(this.filters_model, () => undefined);
+  }>({ custody_status: '', guarantee_type_id: '' });
+
+  protected readonly filter_defs = computed<FilterBy[]>(() => [
+    { name: 'custody_status', label: 'Estado', show_value_on_badge: true, options: status_options },
+    {
+      name: 'guarantee_type_id',
+      label: 'Tipo',
+      show_value_on_badge: true,
+      options: this.type_options(),
+    },
+  ]);
+
+  protected readonly active_filters = computed<Record<string, unknown>>(() => {
+    const value = this.filters_model();
+
+    return {
+      ...(value.custody_status ? { custody_status: value.custody_status } : {}),
+      ...(value.guarantee_type_id ? { guarantee_type_id: value.guarantee_type_id } : {}),
+    };
+  });
 
   protected readonly fields: TableField<collateral_row>[] = [
     create_text_field<collateral_row>({
@@ -126,50 +162,59 @@ export default class CollateralsPage implements OnInit {
   protected readonly content = computed<PaginationResponse<collateral_row>>(() => ({
     data: this.rows(),
     count: this.count(),
-    limit: this.limit,
-    offset: (this.page() - 1) * this.limit,
-    is_last_page: this.page() * this.limit >= this.count(),
+    limit: this.limit(),
+    offset: (this.page() - 1) * this.limit(),
+    is_last_page: this.page() * this.limit() >= this.count(),
   }));
 
   protected readonly detail_drawer = viewChild.required('detail_drawer', {
     read: TemplateRef,
   });
 
-  async ngOnInit(): Promise<void> {
-    const params = this.route.snapshot.queryParamMap;
-    const status = params.get('custody_status') ?? '';
-    const type = params.get('guarantee_type_id') ?? '';
-    const page = Number(params.get('page') ?? 1);
+  constructor() {
+    this.search_subject
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroy_ref))
+      .subscribe((q) => void this.navigate({ q: q || null, page: null }));
 
-    this.filters_model.set({
-      q: params.get('q') ?? '',
-      custody_status: status_options.some((option) => option.value === status)
-        ? (status as custody_status | '')
-        : '',
-      guarantee_type_id: type,
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy_ref)).subscribe((params) => {
+      const status = params.get('custody_status') ?? '';
+      const type = params.get('guarantee_type_id') ?? '';
+      const limit = Number(params.get('limit') ?? 10);
+
+      this.filters_model.set({
+        custody_status: status_options.some((option) => option.value === status)
+          ? (status as custody_status)
+          : '',
+        guarantee_type_id: type,
+      });
+      this.search.set(params.get('q') ?? '');
+      this.limit.set(this.limits.includes(limit) ? limit : 10);
+      this.page.set(Math.max(1, Number(params.get('page') ?? 1)));
+      void this.load();
     });
-    this.page.set(page > 0 ? page : 1);
 
-    try {
-      this.types.set(await this.types_service.list('true'));
-    } catch {
-      this.types.set([]);
-    }
-
-    await this.load();
+    void this.load_types();
   }
 
-  protected apply_filters = async (event?: SubmitEvent): Promise<void> => {
-    event?.preventDefault();
-    this.page.set(1);
-    await this.load();
-    await this.sync_url();
-  };
+  protected on_search(value: string): void {
+    this.search.set(value);
+    this.search_subject.next(value);
+  }
 
-  protected async select_page(page: number): Promise<void> {
-    this.page.set(page);
-    await this.load();
-    await this.sync_url();
+  protected on_filter_change(active: Record<string, unknown>): void {
+    void this.navigate({
+      custody_status: (active['custody_status'] as string) || null,
+      guarantee_type_id: (active['guarantee_type_id'] as string) || null,
+      page: null,
+    });
+  }
+
+  protected on_limit(limit: number): void {
+    void this.navigate({ limit: limit === 10 ? null : limit, page: null });
+  }
+
+  protected on_page(page: number): void {
+    void this.navigate({ page: page > 1 ? page : null });
   }
 
   protected open_detail(row: collateral_row): void {
@@ -180,15 +225,20 @@ export default class CollateralsPage implements OnInit {
     });
   }
 
-  protected async reload(): Promise<void> {
-    await this.load();
-  }
+  protected readonly reload = (): void => {
+    void this.load();
+  };
 
-  protected async clear_filters(): Promise<void> {
-    this.filters_model.set({ q: '', custody_status: '', guarantee_type_id: '' });
-    this.page.set(1);
-    await this.load();
-    await this.sync_url();
+  protected readonly clear_filters = (): void => {
+    void this.navigate({ q: null, custody_status: null, guarantee_type_id: null, page: null });
+  };
+
+  private async load_types(): Promise<void> {
+    try {
+      this.types.set(await this.types_service.list('true'));
+    } catch {
+      this.types.set([]);
+    }
   }
 
   private async load(): Promise<void> {
@@ -198,11 +248,11 @@ export default class CollateralsPage implements OnInit {
 
     try {
       const response: collateral_list_response = await this.service.list({
-        q: value.q || undefined,
+        q: this.search() || undefined,
         custody_status: value.custody_status || undefined,
         guarantee_type_id: value.guarantee_type_id ? Number(value.guarantee_type_id) : undefined,
         page: this.page(),
-        limit: this.limit,
+        limit: this.limit(),
       });
 
       this.rows.set(response.data);
@@ -212,17 +262,11 @@ export default class CollateralsPage implements OnInit {
     }
   }
 
-  private async sync_url(): Promise<void> {
-    const value = this.filters_model();
-
+  private async navigate(params: Record<string, unknown>): Promise<void> {
     await this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: {
-        q: value.q || null,
-        custody_status: value.custody_status || null,
-        guarantee_type_id: value.guarantee_type_id || null,
-        page: this.page() > 1 ? this.page() : null,
-      },
+      queryParams: params,
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
   }

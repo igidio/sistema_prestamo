@@ -1,6 +1,9 @@
 import { Component, input } from '@angular/core';
 import type { UiColors } from '../ui-types';
-import { ui_radialprogress_colors, ui_radialprogress_backgrounds } from './ui-radialprogress-properties';
+import {
+  ui_radialprogress_colors,
+  ui_radialprogress_backgrounds,
+} from './ui-radialprogress-properties';
 
 @Component({
   selector: 'ui-radialprogress',

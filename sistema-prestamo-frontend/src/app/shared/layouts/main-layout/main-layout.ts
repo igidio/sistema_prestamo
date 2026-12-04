@@ -10,7 +10,5 @@ import { Sidebar } from '../../components/sidebar/sidebar';
   templateUrl: './main-layout.html',
 })
 export class MainLayout {
-
   protected current_option = signal<NavigationOption | undefined>(undefined);
-
 }

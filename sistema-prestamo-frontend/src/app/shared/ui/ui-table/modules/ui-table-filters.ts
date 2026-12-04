@@ -24,17 +24,26 @@ export interface FilterBy {
               [label]="get_badge_label(filter)"
               [variant]="'primary'"
               size="sm"
-              [on_dismiss]="
-                !filter.only_cancellable ? clear_filter.bind(this, filter.name) : null
-              "
+              [on_dismiss]="!filter.only_cancellable ? clear_filter.bind(this, filter.name) : null"
             />
           </div>
         } @else {
           <details class="dropdown">
             <summary class="btn btn-ghost btn-sm">
               {{ filter.label }}
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                class="h-4 w-4 ml-1"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M19 9l-7 7-7-7"
+                />
               </svg>
             </summary>
             <ul class="menu dropdown-content bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">

@@ -2,7 +2,13 @@ import { Component, input } from '@angular/core';
 import type { IconValue } from '../ui-icon/icons';
 import { UiIcon } from '../ui-icon/ui-icon';
 import type { UiColors } from '../ui-types';
-import { ui_badge_variants, ui_badge_sizes, type UiBadgeSizes, ui_badge_types, type UiBadgeTypes } from './ui-badge-properties';
+import {
+  ui_badge_variants,
+  ui_badge_sizes,
+  type UiBadgeSizes,
+  ui_badge_types,
+  type UiBadgeTypes,
+} from './ui-badge-properties';
 
 @Component({
   selector: 'ui-badge',

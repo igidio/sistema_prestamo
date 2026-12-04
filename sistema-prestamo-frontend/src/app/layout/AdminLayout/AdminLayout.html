@@ -1,73 +1,145 @@
-<div class="flex min-h-screen bg-base-200">
+<div class="flex h-screen overflow-hidden bg-base-200">
   @if (mobile_open()) {
     <button
       type="button"
-      class="fixed inset-0 z-20 bg-black/40 lg:hidden"
+      class="fixed inset-0 z-30 cursor-default bg-base-content/40 backdrop-blur-sm lg:hidden"
       aria-label="Cerrar menú"
       (click)="close_mobile()"
     ></button>
   }
 
   <aside
-    class="fixed inset-y-0 left-0 z-30 flex w-64 flex-col border-r border-base-300 bg-base-100 transition-transform lg:static lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-40 flex h-full w-64 flex-col border-r border-base-content/10 bg-base-100 transition-transform lg:static lg:z-auto lg:translate-x-0"
     [class.-translate-x-full]="!mobile_open()"
   >
-    <div class="flex h-16 items-center gap-2 border-b border-base-300 px-5">
-      <span class="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+    <a
+      routerLink="/dashboard"
+      class="flex items-center gap-3 border-b border-base-content/10 px-4 py-4"
+      (click)="close_mobile()"
+    >
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-content"
+      >
         <ui-icon icon="wallet" class="text-lg" />
       </span>
-      <span class="font-semibold">Préstamos</span>
-    </div>
+      <span class="flex min-w-0 flex-col leading-tight">
+        <span class="truncate text-sm font-semibold">Préstamos</span>
+        <span class="truncate text-[11px] text-base-content/55">Gestión con garantía</span>
+      </span>
+    </a>
 
-    <nav class="flex-1 overflow-y-auto p-3">
-      <ul class="menu menu-sm w-full gap-1">
-        @for (item of items(); track item.path) {
-          <li>
-            <a
-              [routerLink]="item.path"
-              routerLinkActive="menu-active"
-              [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
-              (click)="close_mobile()"
-            >
-              <ui-icon [icon]="item.icon" class="text-base" />
-              {{ item.label }}
-            </a>
-          </li>
+    <div class="min-h-0 flex-1 overflow-y-auto px-2 py-3">
+      <nav class="flex flex-col gap-1">
+        @for (group of groups(); track group.label) {
+          <div class="px-3 pb-1 pt-4 text-xs font-medium text-base-content/45 first:pt-1">
+            {{ group.label }}
+          </div>
+          <ul class="menu w-full gap-0.5 p-0">
+            @for (item of group.items; track item.path) {
+              <li>
+                <a
+                  [routerLink]="item.path"
+                  routerLinkActive
+                  #rla="routerLinkActive"
+                  [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
+                  [class]="
+                    rla.isActive
+                      ? 'bg-primary/10 font-semibold text-primary'
+                      : 'text-base-content/70 hover:bg-base-200/70 hover:text-base-content'
+                  "
+                  class="rounded-xl px-3 py-2.5 text-sm transition-colors"
+                  (click)="close_mobile()"
+                >
+                  <ui-icon [icon]="item.icon" class="shrink-0 text-lg" />
+                  <span class="truncate">{{ item.label }}</span>
+                </a>
+              </li>
+            }
+          </ul>
         }
-      </ul>
-    </nav>
-
-    <div class="border-t border-base-300 p-3">
-      <div class="rounded-xl bg-base-200 p-3">
-        <p class="truncate text-sm font-medium">{{ full_name() }}</p>
-        <p class="text-xs text-base-content/60">{{ role_label() }}</p>
-      </div>
+      </nav>
     </div>
   </aside>
 
-  <div class="flex min-h-screen min-w-0 flex-1 flex-col">
+  <div class="flex min-w-0 flex-1 flex-col">
     <header
-      class="sticky top-0 z-10 flex h-16 items-center justify-between border-b border-base-300 bg-base-100 px-4 md:px-6"
+      class="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-base-content/10 bg-base-100 px-3 lg:px-6"
     >
-      <div class="flex items-center gap-2">
+      <div class="flex min-w-0 items-center gap-2">
         <ui-button
+          class="lg:hidden"
+          shape="circle"
           variant="ghost"
-          icon="menu"
           aria-label="Abrir menú"
           (click)="toggle_mobile()"
-          class="lg:hidden"
-        />
-        <span class="text-sm font-medium text-base-content/60"> Sistema de préstamos </span>
+        >
+          <ui-icon icon="menu" />
+        </ui-button>
+
+        <div class="min-w-0">
+          <p class="truncate text-sm font-semibold leading-tight">Sistema de préstamos</p>
+          <p class="hidden text-[11px] text-base-content/55 sm:block">La Paz · Bolivia</p>
+        </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <ui-themecontroller type="toggle" />
-        <ui-button variant="ghost" icon="logout" label="Salir" (click)="logout()" />
+      <div class="flex items-center gap-1 sm:gap-2">
+        <ui-themecontroller type="swap" />
+
+        <ui-dropdown idbutton="account" position="bottom" align="end" close_on_select>
+          <span dropdown-trigger class="btn btn-ghost px-1">
+            <span class="flex items-center gap-2">
+              <span
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary"
+                aria-hidden="true"
+              >
+                {{ initials() }}
+              </span>
+              <span class="hidden text-left sm:block">
+                <span class="block text-sm font-medium leading-tight">{{ full_name() }}</span>
+                <span class="block text-[11px] leading-tight text-base-content/55">
+                  {{ role_label() }}
+                </span>
+              </span>
+              <ui-icon icon="chevron_down" class="hidden text-sm opacity-50 sm:block" />
+              <span class="sr-only">Menú de cuenta</span>
+            </span>
+          </span>
+
+          <ui-dropdown-item>
+            <a
+              routerLink="/account"
+              class="flex w-60 max-w-[70vw] items-center gap-3 rounded-lg px-1 py-1"
+            >
+              <span
+                class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary"
+              >
+                {{ initials() }}
+              </span>
+              <span class="flex min-w-0 flex-col">
+                <span class="truncate text-sm font-semibold">{{ full_name() }}</span>
+                <span class="truncate text-xs text-base-content/60">{{ user()?.username }}</span>
+              </span>
+            </a>
+          </ui-dropdown-item>
+
+          <ui-dropdown-item>
+            <button
+              type="button"
+              class="flex w-full items-center gap-2 rounded-lg text-error"
+              (click)="logout()"
+            >
+              <ui-icon icon="logout" class="text-lg" />
+              Cerrar sesión
+            </button>
+          </ui-dropdown-item>
+        </ui-dropdown>
       </div>
     </header>
 
-    <main class="flex-1 p-4 md:p-6">
-      <router-outlet />
+    <main class="flex-1 overflow-y-auto">
+      <div class="mx-auto w-full max-w-[1600px] p-4 pb-16 lg:p-8">
+        <router-outlet />
+      </div>
     </main>
   </div>
 </div>

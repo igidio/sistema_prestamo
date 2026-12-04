@@ -19,7 +19,13 @@
   }
   @case ('swap') {
     <label class="swap swap-rotate">
-      <input type="checkbox" class="theme-controller" [checked]="checked" (change)="on_change()" />
+      <input
+        type="checkbox"
+        class="theme-controller"
+        aria-label="Cambiar tema"
+        [checked]="checked"
+        (change)="on_change()"
+      />
       <div class="swap-off">
         <ui-icon icon="sun" />
       </div>

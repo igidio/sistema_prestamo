@@ -1,5 +1,9 @@
 import { Component, input, signal, effect, inject, DestroyRef } from '@angular/core';
-import type { UiDividerOrientation, UiDividerPosition, UiDividerColors } from './ui-divider-properties';
+import type {
+  UiDividerOrientation,
+  UiDividerPosition,
+  UiDividerColors,
+} from './ui-divider-properties';
 import { ui_divider_colors, ui_divider_positions } from './ui-divider-properties';
 
 @Component({

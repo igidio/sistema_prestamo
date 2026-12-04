@@ -1,0 +1,29 @@
+<ui-card size="lg" bordered>
+  <div slot="header" class="flex flex-wrap items-start justify-between gap-3 pb-4">
+    <div class="flex items-start gap-3">
+      <span
+        class="flex size-10 items-center justify-center rounded-xl bg-warning/25 text-warning-content"
+      >
+        <ui-icon icon="clock" class="text-lg" />
+      </span>
+      <div>
+        <h2 class="text-lg font-semibold leading-tight">Préstamos vencidos recientes</h2>
+        <p class="mt-0.5 text-xs text-base-content/55">Saldos con al menos un día de atraso.</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <ui-badge variant="warning" type="soft" size="sm" [label]="count().toString()" />
+      <ui-button
+        size="sm"
+        variant="ghost"
+        icon="reports"
+        label="Ver reporte"
+        routerLink="/reports"
+        [queryParams]="{ view: 'overdue-portfolio' }"
+      />
+    </div>
+  </div>
+
+  <ui-table [fields]="fields" [content]="content()" [zebra]="true" />
+</ui-card>

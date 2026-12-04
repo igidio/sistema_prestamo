@@ -188,7 +188,6 @@ export class UiCalendar extends UiFieldControl implements FieldControllable {
 
   private close_picker(): void {
     if (!this.inputMode() || this.timeSelector()) return;
-    if (this.calendar?.selectionDatesMode !== 'single') return;
-    this.calendar.hide();
+    this.calendar?.hide();
   }
 }

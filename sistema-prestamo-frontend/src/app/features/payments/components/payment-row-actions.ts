@@ -1,20 +1,21 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiButton } from '../../../shared/ui/ui-button/ui-button';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  TableActions,
+  type TableAction,
+} from '../../../shared/components/table-actions/table-actions';
 import type { payment_row } from '../services/payments.service';
 
 @Component({
   selector: 'payment-row-actions',
-  imports: [UiButton],
-  template: `
-    <ui-button size="sm" variant="ghost" icon="eye" aria-label="Ver recibo" (click)="view()" />
-  `,
+  imports: [TableActions],
+  template: ` <table-actions [idbutton]="'payment-' + payment().id" [actions]="actions()" /> `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PaymentRowActions {
   payment = input.required<payment_row>();
   on_view = input.required<(payment: payment_row) => void>();
 
-  protected view(): void {
-    this.on_view()(this.payment());
-  }
+  protected readonly actions = computed<TableAction[]>(() => [
+    { label: 'Ver recibo', icon: 'eye', on_click: () => this.on_view()(this.payment()) },
+  ]);
 }

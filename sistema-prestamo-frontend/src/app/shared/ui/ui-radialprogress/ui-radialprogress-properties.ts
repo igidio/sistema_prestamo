@@ -16,14 +16,15 @@ export const ui_radialprogress_colors: { [key in UiColors]: UiRadialprogressColo
   ghost: { class: 'text-ghost' },
 };
 
-export const ui_radialprogress_backgrounds: { [key in UiColors]: UiRadialprogressColorInterface } = {
-  primary: { class: 'bg-primary' },
-  secondary: { class: 'bg-secondary' },
-  accent: { class: 'bg-accent' },
-  neutral: { class: 'bg-neutral' },
-  info: { class: 'bg-info' },
-  success: { class: 'bg-success' },
-  warning: { class: 'bg-warning' },
-  error: { class: 'bg-error' },
-  ghost: { class: 'bg-ghost' },
-};
+export const ui_radialprogress_backgrounds: { [key in UiColors]: UiRadialprogressColorInterface } =
+  {
+    primary: { class: 'bg-primary' },
+    secondary: { class: 'bg-secondary' },
+    accent: { class: 'bg-accent' },
+    neutral: { class: 'bg-neutral' },
+    info: { class: 'bg-info' },
+    success: { class: 'bg-success' },
+    warning: { class: 'bg-warning' },
+    error: { class: 'bg-error' },
+    ghost: { class: 'bg-ghost' },
+  };

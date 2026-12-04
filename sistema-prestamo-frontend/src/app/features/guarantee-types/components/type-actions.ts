@@ -1,26 +1,14 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiButton } from '../../../shared/ui/ui-button/ui-button';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  TableActions,
+  type TableAction,
+} from '../../../shared/components/table-actions/table-actions';
 import type { guarantee_type } from '../services/guarantee-types.service';
 
 @Component({
   selector: 'type-actions',
-  imports: [UiButton],
-  template: `
-    @if (can_write()) {
-      <div class="flex flex-wrap gap-1">
-        <ui-button size="sm" variant="ghost" icon="edit" label="Editar" (click)="edit()" />
-        <ui-button size="sm" variant="ghost" icon="layers" label="Tramo" (click)="add_rate()" />
-        <ui-button
-          size="sm"
-          variant="ghost"
-          [icon]="type().status === 'active' ? 'power' : 'check'"
-          [label]="type().status === 'active' ? 'Deshabilitar' : 'Habilitar'"
-          (click)="toggle()"
-        />
-        <ui-button size="sm" variant="ghost" icon="trash" label="Baja" (click)="remove()" />
-      </div>
-    }
-  `,
+  imports: [TableActions],
+  template: ` <table-actions [idbutton]="'type-' + type().id" [actions]="actions()" /> `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TypeActions {
@@ -31,19 +19,25 @@ export class TypeActions {
   on_toggle = input.required<(type: guarantee_type) => void>();
   on_remove = input.required<(type: guarantee_type) => void>();
 
-  protected edit(): void {
-    this.on_edit()(this.type());
-  }
+  protected readonly actions = computed<TableAction[]>(() => {
+    if (!this.can_write()) return [];
 
-  protected add_rate(): void {
-    this.on_add_rate()(this.type());
-  }
+    const type = this.type();
 
-  protected toggle(): void {
-    this.on_toggle()(this.type());
-  }
-
-  protected remove(): void {
-    this.on_remove()(this.type());
-  }
+    return [
+      { label: 'Editar', icon: 'edit', on_click: () => this.on_edit()(type) },
+      { label: 'Agregar tramo', icon: 'layers', on_click: () => this.on_add_rate()(type) },
+      {
+        label: type.status === 'active' ? 'Deshabilitar' : 'Habilitar',
+        icon: type.status === 'active' ? 'power' : 'check',
+        on_click: () => this.on_toggle()(type),
+      },
+      {
+        label: 'Dar de baja',
+        icon: 'trash',
+        danger: true,
+        on_click: () => this.on_remove()(type),
+      },
+    ];
+  });
 }

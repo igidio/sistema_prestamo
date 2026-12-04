@@ -1,3 +1,3 @@
 export class FieldControllable {
-    id_from_label?: string;
+  id_from_label?: string;
 }

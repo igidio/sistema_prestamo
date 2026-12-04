@@ -11,18 +11,27 @@ import {
 import { email, form, required, submit } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import type { user_role } from '../../../../core/interfaces/session.interface';
 import { DateDdMmYyyyPipe } from '../../../../shared/pipes/date-dd-mm-yyyy.pipe';
 import { ModalService } from '../../../../shared/services/modal.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { UiAlert } from '../../../../shared/ui/ui-alert/ui-alert';
+import { UiBreadcrumbs } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs';
+import type { UiBreadcrumbsItem } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs-properties';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import { UiField } from '../../../../shared/ui/ui-field/ui-field';
 import { UiInput } from '../../../../shared/ui/ui-input/ui-input';
-import { UiPagination } from '../../../../shared/ui/ui-pagination/ui-pagination';
 import { UiSelect } from '../../../../shared/ui/ui-select/ui-select';
 import { UiTable, type PaginationResponse } from '../../../../shared/ui/ui-table/ui-table';
+import {
+  UiTableFilters,
+  type FilterBy,
+} from '../../../../shared/ui/ui-table/modules/ui-table-filters';
+import { UiTableLimits } from '../../../../shared/ui/ui-table/modules/ui-table-limits';
+import { UiTablePagination } from '../../../../shared/ui/ui-table/modules/ui-table-pagination';
+import { UiTableSearch } from '../../../../shared/ui/ui-table/modules/ui-table-search';
 import {
   create_table_field,
   create_text_field,
@@ -44,7 +53,20 @@ const role_options = [
 
 @Component({
   selector: 'users-page',
-  imports: [UiAlert, UiButton, UiCard, UiField, UiInput, UiPagination, UiSelect, UiTable],
+  imports: [
+    UiAlert,
+    UiBreadcrumbs,
+    UiButton,
+    UiCard,
+    UiField,
+    UiInput,
+    UiSelect,
+    UiTable,
+    UiTableFilters,
+    UiTableLimits,
+    UiTablePagination,
+    UiTableSearch,
+  ],
   templateUrl: './users-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -57,24 +79,38 @@ export default class UsersPage {
   private destroy_ref = inject(DestroyRef);
   private date_pipe = new DateDdMmYyyyPipe();
 
-  protected readonly limit = 10;
+  protected readonly crumbs: UiBreadcrumbsItem[] = [
+    { label: 'Inicio', route: '/dashboard', icon: 'dashboard' },
+    { label: 'Usuarios', route: '' },
+  ];
+  protected readonly limits = [10, 20, 50];
   protected readonly role_options = role_options.slice(1);
-  protected readonly filter_role_options = role_options;
 
   protected readonly users = signal<user_row[]>([]);
   protected readonly invitations = signal<invitation_row[]>([]);
   protected readonly count = signal(0);
   protected readonly page = signal(1);
+  protected readonly limit = signal(10);
+  protected readonly search = signal('');
+  private search_subject = new Subject<string>();
   protected readonly is_loading = signal(false);
   protected readonly invitation_url = signal<string | null>(null);
   protected readonly editing = signal<user_row | null>(null);
   protected readonly removing = signal<user_row | null>(null);
 
   protected readonly filters_model = signal<{
-    q: string;
     role: user_role | '';
-  }>({ q: '', role: '' });
-  protected readonly filters_form = form(this.filters_model, () => undefined);
+  }>({ role: '' });
+
+  protected readonly filter_defs = computed<FilterBy[]>(() => [
+    { name: 'role', label: 'Rol', show_value_on_badge: true, options: this.role_options },
+  ]);
+
+  protected readonly active_filters = computed<Record<string, unknown>>(() => {
+    const value = this.filters_model();
+
+    return value.role ? { role: value.role } : {};
+  });
 
   protected readonly invite_model = signal<{
     email: string;
@@ -109,12 +145,12 @@ export default class UsersPage {
 
   protected readonly table_content = computed<PaginationResponse<user_row>>(() => {
     const data = this.users();
-    const offset = (this.page() - 1) * this.limit;
+    const offset = (this.page() - 1) * this.limit();
 
     return {
       data,
       count: this.count(),
-      limit: this.limit,
+      limit: this.limit(),
       offset,
       is_last_page: offset + data.length >= this.count(),
     };
@@ -201,11 +237,18 @@ export default class UsersPage {
   ];
 
   constructor() {
+    this.search_subject
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroy_ref))
+      .subscribe((q) => void this.navigate({ q: q || null, page: null }));
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy_ref)).subscribe((params) => {
       const role = params.get('role') ?? '';
       const valid_role = ['admin', 'advisor', 'cashier'].includes(role) ? (role as user_role) : '';
+      const limit = Number(params.get('limit') ?? 10);
 
-      this.filters_model.set({ q: params.get('q') ?? '', role: valid_role });
+      this.filters_model.set({ role: valid_role });
+      this.search.set(params.get('q') ?? '');
+      this.limit.set(this.limits.includes(limit) ? limit : 10);
       this.page.set(Math.max(1, Number(params.get('page') ?? 1)));
       void this.load();
     });
@@ -218,10 +261,10 @@ export default class UsersPage {
 
     try {
       const response = await this.users_service.list({
-        q: this.filters_model().q,
+        q: this.search(),
         role: this.filters_model().role,
         page: this.page(),
-        limit: this.limit,
+        limit: this.limit(),
       });
 
       this.users.set(response.data);
@@ -235,32 +278,37 @@ export default class UsersPage {
     this.invitations.set(await this.users_service.list_invitations());
   }
 
-  protected async submit_filters(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
-
-    await submit(this.filters_form, async () => {
-      const { q, role } = this.filters_model();
-
-      await this.router.navigate([], {
-        queryParams: { q: q || null, role: role || null, page: 1 },
-        queryParamsHandling: 'merge',
-      });
-    });
+  protected on_search(value: string): void {
+    this.search.set(value);
+    this.search_subject.next(value);
   }
 
-  protected async clear_filters(): Promise<void> {
-    this.filters_model.set({ q: '', role: '' });
-
-    await this.router.navigate([], {
-      queryParams: { q: null, role: null, page: 1 },
-      queryParamsHandling: 'merge',
-    });
+  protected on_filter_change(active: Record<string, unknown>): void {
+    void this.navigate({ role: (active['role'] as string) || null, page: null });
   }
 
-  protected async on_page(page: number): Promise<void> {
+  protected on_limit(limit: number): void {
+    void this.navigate({ limit: limit === 10 ? null : limit, page: null });
+  }
+
+  protected on_page(page: number): void {
+    void this.navigate({ page: page > 1 ? page : null });
+  }
+
+  protected readonly reload = (): void => {
+    void this.load();
+  };
+
+  protected readonly clear_filters = (): void => {
+    void this.navigate({ q: null, role: null, page: null });
+  };
+
+  private async navigate(params: Record<string, unknown>): Promise<void> {
     await this.router.navigate([], {
-      queryParams: { page },
+      relativeTo: this.route,
+      queryParams: params,
       queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 

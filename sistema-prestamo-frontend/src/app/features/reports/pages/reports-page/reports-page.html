@@ -1,57 +1,66 @@
-<div class="flex flex-col gap-4">
-  <div class="flex flex-col gap-1">
-    <h1 class="text-2xl font-bold tracking-tight">Reportes</h1>
-    <p class="text-sm text-base-content/60">Cartera en mora, cobros y garantías en custodia.</p>
-  </div>
+<div class="flex flex-col gap-6">
+  <div class="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+    <div class="flex flex-col gap-1">
+      <ui-breadcrumbs [data]="crumbs" />
+      <h1 class="text-2xl font-bold tracking-tight">Reportes</h1>
+      <p class="text-sm text-base-content/60">Cartera en mora, cobros y garantías en custodia.</p>
+    </div>
 
-  <div class="flex flex-wrap gap-2">
-    @for (option of views; track option.value) {
-      <ui-button
-        [variant]="view() === option.value ? 'primary' : 'ghost'"
-        [label]="option.label"
-        (click)="select_view(option.value)"
-      />
-    }
+    <div class="flex flex-wrap gap-2">
+      @for (option of views; track option.value) {
+        <ui-button
+          [variant]="view() === option.value ? 'primary' : 'ghost'"
+          [label]="option.label"
+          (click)="select_view(option.value)"
+        />
+      }
+    </div>
   </div>
 
   @if (error(); as message) {
     <ui-alert variant="error" [label]="message" />
   }
 
-  <ui-card title="Filtros">
-    <form class="grid gap-3 md:grid-cols-2 xl:grid-cols-5" (submit)="apply_filters($event)">
-      <ui-field labelfield="Desde" idfield="report_from" [field]="filters_form.from">
-        <ui-input type="date" [field]="filters_form.from" />
-      </ui-field>
+  <ui-card
+    header_label="Resultado"
+    _class="border border-base-content/10"
+    [header_loading]="is_loading()"
+    [header_revert]="clear_filters"
+    [header_reload]="reload"
+  >
+    <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-3">
+        @if (view() === 'collateral-custody') {
+          <ui-table-filters
+            label="Filtrar:"
+            [filters]="filter_defs()"
+            [active]="active_filters()"
+            (activeChange)="on_filter_change($event)"
+          />
+        }
 
-      <ui-field labelfield="Hasta" idfield="report_to" [field]="filters_form.to">
-        <ui-input type="date" [field]="filters_form.to" />
-      </ui-field>
+        <div class="flex flex-col-reverse gap-3 lg:flex-row lg:items-end lg:justify-between">
+          <div class="w-full lg:max-w-md">
+            <date-range
+              idfield="reports"
+              [from]="from()"
+              [to]="to()"
+              (fromChange)="on_from($event)"
+              (toChange)="on_to($event)"
+            />
+          </div>
 
-      @if (view() === 'collateral-custody') {
-        <ui-field labelfield="Estado" idfield="report_status" [field]="filters_form.status">
-          <ui-select [options]="status_options" [field]="filters_form.status" />
-        </ui-field>
-      }
-
-      <div class="flex items-end gap-2">
-        <ui-button variant="primary" type="submit" icon="search" label="Aplicar" />
-        <ui-button variant="ghost" label="Limpiar" (click)="clear_filters()" />
+          <ui-button
+            variant="success"
+            icon="chevron_down"
+            label="Exportar CSV"
+            [disabled]="is_loading()"
+            (click)="download()"
+          />
+        </div>
       </div>
 
-      <div class="flex items-end">
-        <ui-button
-          variant="success"
-          icon="chevron_down"
-          label="Exportar CSV"
-          [disabled]="is_loading()"
-          (click)="download()"
-        />
-      </div>
-    </form>
-  </ui-card>
-
-  <ui-card title="Resultado">
-    <ui-table [fields]="fields()" [content]="content()" [zebra]="true" />
+      <ui-table [fields]="fields()" [content]="content()" bordered zebra />
+    </div>
   </ui-card>
 </div>

@@ -11,18 +11,27 @@ import {
 import { form, required, submit } from '@angular/forms/signals';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
 import type { ApiError } from '../../../../core/interfaces/session.interface';
 import { SessionService } from '../../../../core/services/session.service';
 import { ModalService } from '../../../../shared/services/modal.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { UiAlert } from '../../../../shared/ui/ui-alert/ui-alert';
+import { UiBreadcrumbs } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs';
+import type { UiBreadcrumbsItem } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs-properties';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
 import { UiField } from '../../../../shared/ui/ui-field/ui-field';
 import { UiInput } from '../../../../shared/ui/ui-input/ui-input';
-import { UiPagination } from '../../../../shared/ui/ui-pagination/ui-pagination';
 import { UiSelect } from '../../../../shared/ui/ui-select/ui-select';
 import { UiTable, type PaginationResponse } from '../../../../shared/ui/ui-table/ui-table';
+import {
+  UiTableFilters,
+  type FilterBy,
+} from '../../../../shared/ui/ui-table/modules/ui-table-filters';
+import { UiTableLimits } from '../../../../shared/ui/ui-table/modules/ui-table-limits';
+import { UiTablePagination } from '../../../../shared/ui/ui-table/modules/ui-table-pagination';
+import { UiTableSearch } from '../../../../shared/ui/ui-table/modules/ui-table-search';
 import {
   create_table_field,
   create_text_field,
@@ -56,7 +65,20 @@ const api_message = (error: unknown, fallback: string) => {
 
 @Component({
   selector: 'customers-page',
-  imports: [UiAlert, UiButton, UiCard, UiField, UiInput, UiPagination, UiSelect, UiTable],
+  imports: [
+    UiAlert,
+    UiBreadcrumbs,
+    UiButton,
+    UiCard,
+    UiField,
+    UiInput,
+    UiSelect,
+    UiTable,
+    UiTableFilters,
+    UiTableLimits,
+    UiTablePagination,
+    UiTableSearch,
+  ],
   templateUrl: './customers-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -69,7 +91,11 @@ export default class CustomersPage {
   private toast = inject(ToastService);
   private destroy_ref = inject(DestroyRef);
 
-  protected readonly limit = 10;
+  protected readonly crumbs: UiBreadcrumbsItem[] = [
+    { label: 'Inicio', route: '/dashboard', icon: 'dashboard' },
+    { label: 'Clientes', route: '' },
+  ];
+  protected readonly limits = [10, 20, 50];
   protected readonly rating_options = rating_options;
   protected readonly active_options = active_options;
   protected readonly ci_ext_options = ci_ext_options;
@@ -77,6 +103,9 @@ export default class CustomersPage {
   protected readonly customers = signal<customer_row[]>([]);
   protected readonly count = signal(0);
   protected readonly page = signal(1);
+  protected readonly limit = signal(10);
+  protected readonly search = signal('');
+  private search_subject = new Subject<string>();
   protected readonly is_loading = signal(false);
   protected readonly form_error = signal<string | null>(null);
   protected readonly editing = signal<customer_row | null>(null);
@@ -86,11 +115,33 @@ export default class CustomersPage {
   protected readonly can_admin = computed(() => this.session.has_role(['admin']));
 
   protected readonly filters_model = signal<{
-    q: string;
     rating: credit_rating | '';
     active: 'true' | 'false' | '';
-  }>({ q: '', rating: '', active: '' });
-  protected readonly filters_form = form(this.filters_model, () => undefined);
+  }>({ rating: '', active: '' });
+
+  protected readonly filter_defs: FilterBy[] = [
+    {
+      name: 'rating',
+      label: 'Calificación',
+      show_value_on_badge: true,
+      options: rating_options.filter((option) => option.value !== ''),
+    },
+    {
+      name: 'active',
+      label: 'Estado',
+      show_value_on_badge: true,
+      options: active_options.filter((option) => option.value !== ''),
+    },
+  ];
+
+  protected readonly active_filters = computed<Record<string, unknown>>(() => {
+    const value = this.filters_model();
+
+    return {
+      ...(value.rating ? { rating: value.rating } : {}),
+      ...(value.active ? { active: value.active } : {}),
+    };
+  });
 
   protected readonly customer_model = signal({ ...empty_customer });
   protected readonly customer_form = form(this.customer_model, (path) => {
@@ -146,29 +197,35 @@ export default class CustomersPage {
 
   protected readonly table_content = computed<PaginationResponse<customer_row>>(() => {
     const data = this.customers();
-    const offset = (this.page() - 1) * this.limit;
+    const offset = (this.page() - 1) * this.limit();
 
     return {
       data,
       count: this.count(),
-      limit: this.limit,
+      limit: this.limit(),
       offset,
       is_last_page: offset + data.length >= this.count(),
     };
   });
 
   constructor() {
+    this.search_subject
+      .pipe(debounceTime(300), distinctUntilChanged(), takeUntilDestroyed(this.destroy_ref))
+      .subscribe((q) => void this.navigate({ q: q || null, page: null }));
+
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy_ref)).subscribe((params) => {
       const rating = params.get('rating') ?? '';
       const active = params.get('active') ?? '';
+      const limit = Number(params.get('limit') ?? 10);
 
       this.filters_model.set({
-        q: params.get('q') ?? '',
         rating: rating_options.some((option) => option.value === rating)
           ? (rating as credit_rating | '')
           : '',
         active: active === 'true' || active === 'false' ? (active as 'true' | 'false') : '',
       });
+      this.search.set(params.get('q') ?? '');
+      this.limit.set(this.limits.includes(limit) ? limit : 10);
       this.page.set(Math.max(1, Number(params.get('page') ?? 1)));
       void this.load();
     });
@@ -179,11 +236,11 @@ export default class CustomersPage {
 
     try {
       const response = await this.service.list({
-        q: this.filters_model().q,
+        q: this.search(),
         rating: this.filters_model().rating,
         active: this.filters_model().active,
         page: this.page(),
-        limit: this.limit,
+        limit: this.limit(),
       });
 
       this.customers.set(response.data);
@@ -193,37 +250,41 @@ export default class CustomersPage {
     }
   }
 
-  protected async submit_filters(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
+  protected on_search(value: string): void {
+    this.search.set(value);
+    this.search_subject.next(value);
+  }
 
-    await submit(this.filters_form, async () => {
-      const { q, rating, active } = this.filters_model();
-
-      await this.router.navigate([], {
-        queryParams: {
-          q: q || null,
-          rating: rating || null,
-          active: active || null,
-          page: 1,
-        },
-        queryParamsHandling: 'merge',
-      });
+  protected on_filter_change(active: Record<string, unknown>): void {
+    void this.navigate({
+      rating: (active['rating'] as string) || null,
+      active: (active['active'] as string) || null,
+      page: null,
     });
   }
 
-  protected async clear_filters(): Promise<void> {
-    this.filters_model.set({ q: '', rating: '', active: '' });
-
-    await this.router.navigate([], {
-      queryParams: { q: null, rating: null, active: null, page: 1 },
-      queryParamsHandling: 'merge',
-    });
+  protected on_limit(limit: number): void {
+    void this.navigate({ limit: limit === 10 ? null : limit, page: null });
   }
 
-  protected async on_page(page: number): Promise<void> {
+  protected on_page(page: number): void {
+    void this.navigate({ page: page > 1 ? page : null });
+  }
+
+  protected readonly reload = (): void => {
+    void this.load();
+  };
+
+  protected readonly clear_filters = (): void => {
+    void this.navigate({ q: null, rating: null, active: null, page: null });
+  };
+
+  private async navigate(params: Record<string, unknown>): Promise<void> {
     await this.router.navigate([], {
-      queryParams: { page },
+      relativeTo: this.route,
+      queryParams: params,
       queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 

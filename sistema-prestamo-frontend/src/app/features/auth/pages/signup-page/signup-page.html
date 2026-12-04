@@ -1,22 +1,36 @@
 @if (invalid()) {
-  <ui-card>
-    <div class="flex flex-col items-center gap-4 text-center">
-      <ui-icon icon="danger" class="text-4xl text-error" />
-      <h1 class="text-2xl font-bold tracking-tight">Invitación no válida</h1>
-      <p class="text-sm text-base-content/60">El enlace venció, fue anulado o ya se usó.</p>
-      <ui-button
-        variant="primary"
-        icon="chevron_left"
-        label="Volver al inicio de sesión"
-        routerLink="/auth/login"
-      />
-    </div>
-  </ui-card>
+  <div class="flex flex-col items-center text-center">
+    <span
+      class="flex size-14 items-center justify-center rounded-2xl bg-error/15 text-error shadow-lg shadow-error/20"
+    >
+      <ui-icon icon="danger" class="text-2xl" />
+    </span>
+    <h1 class="mt-5 text-2xl font-bold tracking-tight">Invitación no válida</h1>
+    <p class="mt-1.5 max-w-xs text-sm leading-relaxed text-base-content/60">
+      El enlace venció, fue anulado o ya se usó.
+    </p>
+  </div>
+
+  <div class="mt-6">
+    <ui-button
+      variant="primary"
+      size="lg"
+      block
+      icon="chevron_left"
+      label="Volver al inicio de sesión"
+      routerLink="/auth/login"
+    />
+  </div>
 } @else if (invitation(); as invite) {
   <div class="flex flex-col gap-4">
-    <div class="flex flex-col gap-1">
+    <div class="flex flex-col items-center gap-1.5 text-center">
+      <span
+        class="mb-1.5 flex size-14 items-center justify-center rounded-xl bg-primary text-primary-content"
+      >
+        <ui-icon icon="user_check" class="text-2xl" />
+      </span>
       <h1 class="text-2xl font-bold tracking-tight">Completa tu registro</h1>
-      <p class="text-sm text-base-content/60">
+      <p class="text-sm leading-relaxed text-base-content/60">
         Invitación para <span class="font-medium">{{ invite.email }}</span> · Rol
         <span class="font-medium">{{ role_label() }}</span>
       </p>

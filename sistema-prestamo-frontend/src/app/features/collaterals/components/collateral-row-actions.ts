@@ -1,12 +1,15 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiButton } from '../../../shared/ui/ui-button/ui-button';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  TableActions,
+  type TableAction,
+} from '../../../shared/components/table-actions/table-actions';
 import type { collateral_row } from '../services/collaterals.service';
 
 @Component({
   selector: 'collateral-row-actions',
-  imports: [UiButton],
+  imports: [TableActions],
   template: `
-    <ui-button size="sm" variant="ghost" icon="eye" aria-label="Ver garantía" (click)="view()" />
+    <table-actions [idbutton]="'collateral-' + collateral().id" [actions]="actions()" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -14,7 +17,7 @@ export class CollateralRowActions {
   collateral = input.required<collateral_row>();
   on_view = input.required<(collateral: collateral_row) => void>();
 
-  protected view(): void {
-    this.on_view()(this.collateral());
-  }
+  protected readonly actions = computed<TableAction[]>(() => [
+    { label: 'Ver detalle', icon: 'eye', on_click: () => this.on_view()(this.collateral()) },
+  ]);
 }

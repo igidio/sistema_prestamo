@@ -17,6 +17,7 @@ import { DateDdMmYyyyPipe } from '../../../../shared/pipes/date-dd-mm-yyyy.pipe'
 import { ModalService } from '../../../../shared/services/modal.service';
 import { ToastService } from '../../../../shared/services/toast.service';
 import { UiAlert } from '../../../../shared/ui/ui-alert/ui-alert';
+import { UiBreadcrumbs } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
 import { UiField } from '../../../../shared/ui/ui-field/ui-field';
 import { UiIcon } from '../../../../shared/ui/ui-icon/ui-icon';
@@ -80,6 +81,7 @@ const api_message = (error: unknown, fallback: string) => {
   imports: [
     DateDdMmYyyyPipe,
     UiAlert,
+    UiBreadcrumbs,
     UiButton,
     UiField,
     UiIcon,

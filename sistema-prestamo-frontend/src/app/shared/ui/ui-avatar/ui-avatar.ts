@@ -1,5 +1,12 @@
 import { Component, input, booleanAttribute } from '@angular/core';
-import { ui_avatar_variants, type UiAvatarVariants, ui_avatar_sizes, type UiAvatarSizes, ui_avatar_shapes, type UiAvatarShapes } from './ui-avatar-properties';
+import {
+  ui_avatar_variants,
+  type UiAvatarVariants,
+  ui_avatar_sizes,
+  type UiAvatarSizes,
+  ui_avatar_shapes,
+  type UiAvatarShapes,
+} from './ui-avatar-properties';
 
 @Component({
   selector: 'ui-avatar',
@@ -49,12 +56,18 @@ export class UiAvatar {
 
   protected get placeholder_size_class(): string {
     switch (this.size()) {
-      case 'xs': return 'text-xs';
-      case 'sm': return 'text-sm';
-      case 'md': return 'text-base';
-      case 'lg': return 'text-3xl';
-      case 'xl': return 'text-4xl';
-      default: return 'text-base';
+      case 'xs':
+        return 'text-xs';
+      case 'sm':
+        return 'text-sm';
+      case 'md':
+        return 'text-base';
+      case 'lg':
+        return 'text-3xl';
+      case 'xl':
+        return 'text-4xl';
+      default:
+        return 'text-base';
     }
   }
 }

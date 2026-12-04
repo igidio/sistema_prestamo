@@ -1,0 +1,26 @@
+@if (actions().length > 0) {
+  <ui-dropdown [idbutton]="idbutton()" position="bottom" align="end" close_on_select>
+    <span dropdown-trigger class="btn btn-ghost btn-circle btn-sm">
+      <ui-icon icon="menu" class="text-lg" />
+      <span class="sr-only">Acciones</span>
+    </span>
+
+    @for (action of actions(); track action.label) {
+      <ui-dropdown-item>
+        <button
+          type="button"
+          class="flex w-full items-center gap-2"
+          [disabled]="action.disabled ?? false"
+          [attr.aria-disabled]="action.disabled ? true : null"
+          [attr.title]="action.disabled ? (action.hint ?? null) : null"
+          [class.cursor-not-allowed]="action.disabled"
+          [class.opacity-60]="action.disabled"
+          (click)="action.on_click()"
+        >
+          <ui-icon [icon]="action.icon" [class]="icon_class(action)" />
+          <span>{{ action.label }}</span>
+        </button>
+      </ui-dropdown-item>
+    }
+  </ui-dropdown>
+}

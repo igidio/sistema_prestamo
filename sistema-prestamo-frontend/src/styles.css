@@ -8,6 +8,80 @@
     dark --prefersdark;
 }
 
+@plugin "daisyui/theme" {
+  name: 'light';
+  default: true;
+  prefersdark: false;
+  color-scheme: 'light';
+  --color-base-100: oklch(100% 0 0);
+  --color-base-200: oklch(97.466% 0.011 259.822);
+  --color-base-300: #acbcde;
+  --color-base-content: oklch(35.9% 0.053 255.824);
+  --color-primary: #0043fc;
+  --color-primary-content: hsl(217.3 100% 95.9%);
+  --color-secondary: hsl(165.2 62.2% 50.1%);
+  --color-secondary-content: hsl(165.2 62.2% 7.8%);
+  --color-accent: hsl(313.1 89.2% 58.8%);
+  --color-accent-content: hsl(50 68.6% 92%);
+  --color-neutral: oklch(19.616% 0.063 257.651);
+  --color-neutral-content: oklch(83.923% 0.012 257.651);
+  --color-info: #94e7fb;
+  --color-info-content: oklch(17.625% 0.017 214.515);
+  --color-success: oklch(80.494% 0.077 197.823);
+  --color-success-content: oklch(16.098% 0.015 197.823);
+  --color-warning: oklch(89.172% 0.045 71.47);
+  --color-warning-content: oklch(17.834% 0.009 71.47);
+  --color-error: oklch(73.092% 0.11 20.076);
+  --color-error-content: oklch(14.618% 0.022 20.076);
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: 'dark';
+  default: false;
+  prefersdark: true;
+  color-scheme: 'dark';
+  --color-base-100: oklch(22% 0.035 258);
+  --color-base-200: oklch(18% 0.032 258);
+  --color-base-300: oklch(30% 0.045 258);
+  --color-base-content: oklch(92% 0.015 258);
+  --color-primary: oklch(72% 0.17 255);
+  --color-primary-content: oklch(16% 0.045 255);
+  --color-secondary: oklch(76% 0.13 168);
+  --color-secondary-content: oklch(17% 0.035 168);
+  --color-accent: oklch(75% 0.16 325);
+  --color-accent-content: oklch(17% 0.04 325);
+  --color-neutral: oklch(15% 0.03 258);
+  --color-neutral-content: oklch(88% 0.015 258);
+  --color-info: oklch(78% 0.12 225);
+  --color-info-content: oklch(16% 0.035 225);
+  --color-success: oklch(76% 0.14 155);
+  --color-success-content: oklch(16% 0.035 155);
+  --color-warning: oklch(84% 0.14 80);
+  --color-warning-content: oklch(18% 0.04 80);
+  --color-error: oklch(72% 0.17 25);
+  --color-error-content: oklch(16% 0.04 25);
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 1rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+.vc {
+  z-index: 60;
+}
+
 @media print {
   body * {
     visibility: hidden;

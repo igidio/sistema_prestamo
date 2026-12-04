@@ -26,7 +26,9 @@ export class UiPagination {
   }
 
   protected get button_classes(): string {
-    return ['join-item btn', this.size_class, this.small_buttons() ? 'btn-square' : ''].filter(Boolean).join(' ');
+    return ['join-item btn', this.size_class, this.small_buttons() ? 'btn-square' : '']
+      .filter(Boolean)
+      .join(' ');
   }
 
   protected get pages(): UiPaginationPageItem[] {

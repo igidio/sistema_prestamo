@@ -1,5 +1,12 @@
 @if (payment(); as p) {
   <div class="flex flex-col gap-4">
+    <ui-breadcrumbs
+      [data]="[
+        { label: 'Inicio', route: '/dashboard', icon: 'dashboard' },
+        { label: 'Pagos', route: '/payments' },
+        { label: p.code, route: '' },
+      ]"
+    />
     <div class="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
       <div class="flex flex-col gap-1">
         <h1 class="text-2xl font-bold tracking-tight">{{ p.code }}</h1>

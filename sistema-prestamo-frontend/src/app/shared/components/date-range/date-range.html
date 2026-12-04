@@ -1,0 +1,35 @@
+<div class="flex w-full flex-col gap-1">
+  <div class="join w-full">
+    <label class="input join-item flex min-w-0 flex-1 items-center gap-2">
+      <ui-icon icon="calendar" class="shrink-0 text-base-content/50" />
+      <span class="sr-only">{{ from_label() }}</span>
+      <ui-calendar
+        class="min-w-0 flex-1"
+        color="ghost"
+        [idfield]="from_id()"
+        [placeholder]="from_label()"
+        [value]="from()"
+        [min]="min()"
+        [max]="from_max()"
+        [options]="{ locale: 'es' }"
+        (valueChange)="from.set($any($event) ?? '')"
+      />
+    </label>
+
+    <label class="input join-item flex min-w-0 flex-1 items-center gap-2">
+      <ui-icon icon="calendar" class="shrink-0 text-base-content/50" />
+      <span class="sr-only">{{ to_label() }}</span>
+      <ui-calendar
+        class="min-w-0 flex-1"
+        color="ghost"
+        [idfield]="to_id()"
+        [placeholder]="to_label()"
+        [value]="to()"
+        [min]="to_min()"
+        [max]="max()"
+        [options]="{ locale: 'es' }"
+        (valueChange)="to.set($any($event) ?? '')"
+      />
+    </label>
+  </div>
+</div>

@@ -39,6 +39,7 @@ export const available_icons = {
   money: 'icon-[ri--money-dollar-circle-line]',
   percent: 'icon-[ri--percent-line]',
   clock: 'icon-[ri--time-line]',
+  calendar: 'icon-[ri--calendar-line]',
   safe: 'icon-[ri--safe-2-line]',
   shield: 'icon-[ri--shield-check-line]',
   edit: 'icon-[ri--edit-line]',

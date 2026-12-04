@@ -1,22 +1,20 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  OnInit,
-  signal,
-} from '@angular/core';
-import { form } from '@angular/forms/signals';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DestroyRef } from '@angular/core';
+import { DateRange } from '../../../../shared/components/date-range/date-range';
 import { CurrencyBsPipe } from '../../../../shared/pipes/currency-bs.pipe';
 import { DateDdMmYyyyPipe } from '../../../../shared/pipes/date-dd-mm-yyyy.pipe';
 import { UiAlert } from '../../../../shared/ui/ui-alert/ui-alert';
+import { UiBreadcrumbs } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs';
+import type { UiBreadcrumbsItem } from '../../../../shared/ui/ui-breadcrumbs/ui-breadcrumbs-properties';
 import { UiButton } from '../../../../shared/ui/ui-button/ui-button';
 import { UiCard } from '../../../../shared/ui/ui-card/ui-card';
-import { UiField } from '../../../../shared/ui/ui-field/ui-field';
-import { UiInput } from '../../../../shared/ui/ui-input/ui-input';
-import { UiSelect } from '../../../../shared/ui/ui-select/ui-select';
 import { UiTable, type PaginationResponse } from '../../../../shared/ui/ui-table/ui-table';
+import {
+  UiTableFilters,
+  type FilterBy,
+} from '../../../../shared/ui/ui-table/modules/ui-table-filters';
 import { create_text_field, type TableField } from '../../../../shared/ui/ui-table/ui-table-helper';
 import {
   ReportsService,
@@ -35,37 +33,51 @@ const views: { value: report_view; label: string }[] = [
 ];
 
 const status_options = [
-  { value: '', label: 'Custodia y remate' },
   { value: 'in_custody', label: 'En custodia' },
   { value: 'in_auction', label: 'En remate' },
 ];
 
 @Component({
   selector: 'reports-page',
-  imports: [UiAlert, UiButton, UiCard, UiField, UiInput, UiSelect, UiTable],
+  imports: [DateRange, UiAlert, UiBreadcrumbs, UiButton, UiCard, UiTable, UiTableFilters],
   templateUrl: './reports-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class ReportsPage implements OnInit {
+export default class ReportsPage {
   private service = inject(ReportsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private destroy_ref = inject(DestroyRef);
   private date_pipe = new DateDdMmYyyyPipe();
   private currency_pipe = new CurrencyBsPipe();
 
+  protected readonly crumbs: UiBreadcrumbsItem[] = [
+    { label: 'Inicio', route: '/dashboard', icon: 'dashboard' },
+    { label: 'Reportes', route: '' },
+  ];
   protected readonly views = views;
-  protected readonly status_options = status_options;
   protected readonly view = signal<report_view>('overdue-portfolio');
   protected readonly rows = signal<report_row[]>([]);
   protected readonly is_loading = signal(false);
   protected readonly error = signal<string | null>(null);
+  protected readonly from = signal('');
+  protected readonly to = signal('');
 
   protected readonly filters_model = signal<{
-    from: string;
-    to: string;
     status: report_status;
-  }>({ from: '', to: '', status: '' });
-  protected readonly filters_form = form(this.filters_model, () => undefined);
+  }>({ status: '' });
+
+  protected readonly filter_defs = computed<FilterBy[]>(() =>
+    this.view() === 'collateral-custody'
+      ? [{ name: 'status', label: 'Estado', show_value_on_badge: true, options: status_options }]
+      : [],
+  );
+
+  protected readonly active_filters = computed<Record<string, unknown>>(() => {
+    const value = this.filters_model();
+
+    return value.status ? { status: value.status } : {};
+  });
 
   protected readonly fields = computed<TableField<report_row>[]>(() => {
     if (this.view() === 'collections-by-range') {
@@ -166,48 +178,56 @@ export default class ReportsPage implements OnInit {
     };
   });
 
-  async ngOnInit(): Promise<void> {
-    const params = this.route.snapshot.queryParamMap;
-    const view = params.get('view') ?? 'overdue-portfolio';
-    const status = params.get('status') ?? '';
+  constructor() {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroy_ref)).subscribe((params) => {
+      const view = params.get('view') ?? 'overdue-portfolio';
+      const status = params.get('status') ?? '';
 
-    this.view.set(
-      views.some((option) => option.value === view) ? (view as report_view) : 'overdue-portfolio',
-    );
-    this.filters_model.set({
-      from: params.get('from') ?? '',
-      to: params.get('to') ?? '',
-      status: status === 'in_custody' || status === 'in_auction' ? status : '',
+      this.view.set(
+        views.some((option) => option.value === view) ? (view as report_view) : 'overdue-portfolio',
+      );
+      this.from.set(params.get('from') ?? '');
+      this.to.set(params.get('to') ?? '');
+      this.filters_model.set({
+        status: status === 'in_custody' || status === 'in_auction' ? status : '',
+      });
+      void this.load();
     });
-
-    await this.load();
   }
 
-  protected async select_view(view: report_view): Promise<void> {
-    this.view.set(view);
-    await this.load();
-    await this.sync_url();
+  protected select_view(view: report_view): void {
+    void this.navigate({ view, status: null });
   }
 
-  protected async apply_filters(event: SubmitEvent): Promise<void> {
-    event.preventDefault();
-    await this.load();
-    await this.sync_url();
+  protected on_filter_change(active: Record<string, unknown>): void {
+    void this.navigate({ status: (active['status'] as string) || null });
   }
 
-  protected async clear_filters(): Promise<void> {
-    this.filters_model.set({ from: '', to: '', status: '' });
-    await this.load();
-    await this.sync_url();
+  protected on_from(value: string | number | null): void {
+    this.from.set(String(value ?? ''));
+    void this.navigate({ from: value || null });
   }
+
+  protected on_to(value: string | number | null): void {
+    this.to.set(String(value ?? ''));
+    void this.navigate({ to: value || null });
+  }
+
+  protected readonly reload = (): void => {
+    void this.load();
+  };
+
+  protected readonly clear_filters = (): void => {
+    void this.navigate({ from: null, to: null, status: null });
+  };
 
   protected async download(): Promise<void> {
-    const value = this.filters_model();
-    const { blob, filename } = await this.service.download(this.view(), {
-      from: value.from || undefined,
-      to: value.to || undefined,
-      status: value.status || undefined,
-    });
+    const query = {
+      from: this.from() || undefined,
+      to: this.to() || undefined,
+      status: this.filters_model().status || undefined,
+    };
+    const { blob, filename } = await this.service.download(this.view(), query);
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
 
@@ -217,12 +237,20 @@ export default class ReportsPage implements OnInit {
     URL.revokeObjectURL(url);
   }
 
+  private async navigate(params: Record<string, unknown>): Promise<void> {
+    await this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: params,
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
   private async load(): Promise<void> {
-    const value = this.filters_model();
     const query = {
-      from: value.from || undefined,
-      to: value.to || undefined,
-      status: value.status || undefined,
+      from: this.from() || undefined,
+      to: this.to() || undefined,
+      status: this.filters_model().status || undefined,
     };
 
     this.is_loading.set(true);
@@ -242,20 +270,5 @@ export default class ReportsPage implements OnInit {
     } finally {
       this.is_loading.set(false);
     }
-  }
-
-  private async sync_url(): Promise<void> {
-    const value = this.filters_model();
-
-    await this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        view: this.view(),
-        from: value.from || null,
-        to: value.to || null,
-        status: value.status || null,
-      },
-      replaceUrl: true,
-    });
   }
 }

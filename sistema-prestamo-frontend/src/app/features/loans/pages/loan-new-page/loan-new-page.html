@@ -1,4 +1,11 @@
 <div class="flex flex-col gap-4">
+  <ui-breadcrumbs
+    [data]="[
+      { label: 'Inicio', route: '/dashboard', icon: 'dashboard' },
+      { label: 'Préstamos', route: '/loans' },
+      { label: 'Nuevo préstamo', route: '' },
+    ]"
+  />
   <div class="flex flex-col gap-1">
     <h1 class="text-2xl font-bold tracking-tight">Nuevo préstamo</h1>
     <p class="text-sm text-base-content/60">

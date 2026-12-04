@@ -1,34 +1,14 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { UiButton } from '../../../shared/ui/ui-button/ui-button';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import {
+  TableActions,
+  type TableAction,
+} from '../../../shared/components/table-actions/table-actions';
 import type { customer_row } from '../services/customers.service';
 
 @Component({
   selector: 'customer-row-actions',
-  imports: [UiButton],
-  template: `
-    <div class="flex gap-1">
-      <ui-button size="sm" variant="ghost" icon="eye" aria-label="Ver ficha" (click)="view()" />
-      @if (can_edit()) {
-        <ui-button size="sm" variant="ghost" icon="edit" aria-label="Editar" (click)="edit()" />
-      }
-      @if (can_admin()) {
-        <ui-button
-          size="sm"
-          variant="ghost"
-          [icon]="customer().deactivated_at ? 'user_check' : 'user_off'"
-          [aria-label]="customer().deactivated_at ? 'Reactivar' : 'Desactivar'"
-          (click)="toggle()"
-        />
-        <ui-button
-          size="sm"
-          variant="ghost"
-          icon="trash"
-          aria-label="Dar de baja"
-          (click)="remove()"
-        />
-      }
-    </div>
-  `,
+  imports: [TableActions],
+  template: ` <table-actions [idbutton]="'customer-' + customer().id" [actions]="actions()" /> `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CustomerRowActions {
@@ -40,19 +20,30 @@ export class CustomerRowActions {
   on_toggle = input.required<(customer: customer_row) => void>();
   on_remove = input.required<(customer: customer_row) => void>();
 
-  protected view(): void {
-    this.on_view()(this.customer());
-  }
+  protected readonly actions = computed<TableAction[]>(() => {
+    const customer = this.customer();
+    const actions: TableAction[] = [
+      { label: 'Ver ficha', icon: 'eye', on_click: () => this.on_view()(customer) },
+    ];
 
-  protected edit(): void {
-    this.on_edit()(this.customer());
-  }
+    if (this.can_edit()) {
+      actions.push({ label: 'Editar', icon: 'edit', on_click: () => this.on_edit()(customer) });
+    }
 
-  protected toggle(): void {
-    this.on_toggle()(this.customer());
-  }
+    if (this.can_admin()) {
+      actions.push({
+        label: customer.deactivated_at ? 'Reactivar' : 'Desactivar',
+        icon: customer.deactivated_at ? 'user_check' : 'user_off',
+        on_click: () => this.on_toggle()(customer),
+      });
+      actions.push({
+        label: 'Dar de baja',
+        icon: 'trash',
+        danger: true,
+        on_click: () => this.on_remove()(customer),
+      });
+    }
 
-  protected remove(): void {
-    this.on_remove()(this.customer());
-  }
+    return actions;
+  });
 }

@@ -1,6 +1,10 @@
 import { Component, input, booleanAttribute } from '@angular/core';
 import type { UiColors } from '../ui-types';
-import { ui_tooltip_colors, ui_tooltip_positions, type UiTooltipPositions } from './ui-tooltip-properties';
+import {
+  ui_tooltip_colors,
+  ui_tooltip_positions,
+  type UiTooltipPositions,
+} from './ui-tooltip-properties';
 
 @Component({
   selector: 'ui-tooltip',

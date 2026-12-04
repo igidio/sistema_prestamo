@@ -151,9 +151,7 @@ export class UiSelectMenu extends UiFieldControl implements FieldControllable {
     );
   });
 
-  readonly below_min_length = computed(
-    () => this.query().trim().length < this.min_search_length(),
-  );
+  readonly below_min_length = computed(() => this.query().trim().length < this.min_search_length());
 
   readonly show_clear = computed(
     () =>
@@ -333,9 +331,7 @@ export class UiSelectMenu extends UiFieldControl implements FieldControllable {
 
     const options = this.visible_options();
     const selected_index = options.findIndex((option) => this.is_selected(option));
-    this.active_index.set(
-      selected_index >= 0 ? selected_index : this.first_enabled_index(options),
-    );
+    this.active_index.set(selected_index >= 0 ? selected_index : this.first_enabled_index(options));
   }
 
   private close_menu(): void {
